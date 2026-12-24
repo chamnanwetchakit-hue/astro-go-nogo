@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#071124" />
+  <title>Astro Go/No-Go</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #040914;
+      --app-bg: #071124;
+      --card: rgba(16, 30, 58, 0.65);
+      --card-border: rgba(155, 195, 255, 0.16);
+      --text: #f2f7ff;
+      --muted: #9eb4d9;
+      --accent: #60a5fa;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --bad: #f87171;
+    }
+    body.night-red {
+      --bg: #0b0102;
+      --app-bg: #140203;
+      --card: rgba(45, 7, 10, 0.72);
+      --card-border: rgba(255, 90, 90, 0.25);
+      --text: #ffa6a6;
+      --muted: #cc7272;
+      --accent: #ff4d4d;
+      --ok: #ff6b6b;
+      --warn: #ff9f43;
+      --bad: #ff2e2e;
+    }
+    * { box-sizing: border-box; font-family: 'Noto Sans Thai', system-ui, sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #0d1d3b 0%, var(--bg) 70%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      background: var(--app-bg);
+      position: relative;
+      padding-bottom: 92px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      overflow-x: hidden;
+    }
+    .gps-banner {
+      background: rgba(251, 191, 36, 0.14);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      backdrop-filter: blur(10px);
+    }
+    .btn {
+      background: linear-gradient(135deg, #60a5fa, #3b82f6);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-sm { padding: 5px 9px; font-size: 11px; border-radius: 8px; }
+    .btn-ghost {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      color: var(--text);
+    }
+    body.night-red .btn { background: #b91c1c; color: #ffe5e5; }
+
+    /* Hero Scene */
+    .hero { position: relative; height: 280px; overflow: hidden; }
+    #skyCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .hero-overlay {
+      position: relative; z-index: 2; height: 100%; padding: 16px 18px 20px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      background: linear-gradient(180deg, rgba(4,10,24,0.35) 0%, rgba(4,10,24,0.05) 45%, rgba(7,17,36,0.94) 100%);
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
+      border-radius: 999px; font-size: 11.5px; font-weight: 600;
+      background: rgba(6, 14, 30, 0.62); border: 1px solid rgba(255,255,255,0.18);
+      backdrop-filter: blur(8px); white-space: nowrap;
+    }
+    .pill-now {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(52, 211, 153, 0.65);
+      color: #6ee7b7;
+    }
+    body.night-red .pill-now {
+      background: rgba(185, 28, 28, 0.35);
+      border-color: rgba(255, 107, 107, 0.7);
+      color: #ffb3b3;
+    }
+    .hero-score-wrap { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+    .score-big { font-size: 52px; font-weight: 800; line-height: 0.95; letter-spacing: -1px; text-shadow: 0 4px 20px rgba(0,0,0,0.45); }
+    .score-sub { font-size: 17px; color: var(--muted); font-weight: 400; }
+    .status-badge { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13.5px; font-weight: 600; }
+    .hero-temp { text-align: right; }
+    .hero-temp .t { font-size: 26px; font-weight: 700; }
+    .hero-temp .sub { font-size: 12px; color: var(--muted); }
+
+    /* Content */
+    .container { padding: 14px; display: grid; gap: 12px; }
+    .card {
+      background: var(--card); border: 1px solid var(--card-border);
+      border-radius: 18px; padding: 14px; backdrop-filter: blur(14px);
+      overflow: hidden;
+    }
+    .card-title {
+      font-size: 12.5px; color: var(--muted); font-weight: 600; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .card-title-actions { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .collapse-body.collapsed { display: none; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-box {
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 14px; padding: 12px; min-width: 0;
+    }
+    .stat-label { font-size: 11.5px; color: var(--muted); }
+    .stat-val { font-size: 19px; font-weight: 700; margin-top: 3px; word-break: break-word; }
+    .stat-note { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    /* Hourly 12h Grid */
+    .hourly-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+    @media (max-width: 390px) { .hourly-grid { grid-template-columns: repeat(4, 1fr); } }
+    .hourly-item {
+      text-align: center; background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07); border-radius: 12px;
+      padding: 7px 3px; font-size: 11px;
+    }
+    .hourly-date { font-size: 9.5px; color: var(--accent); margin-bottom: 1px; font-weight: 600; }
+    .hourly-time { color: var(--muted); font-size: 10.5px; }
+    .hourly-bar { height: 30px; width: 7px; background: rgba(255,255,255,0.1); border-radius: 99px; margin: 5px auto; position: relative; overflow: hidden; }
+    .hourly-fill { position: absolute; bottom: 0; left: 0; right: 0; border-radius: 99px; background: linear-gradient(180deg, #93c5fd, #3b82f6); }
+
+    /* Sun Arc */
+    .sun-arc-wrap { text-align: center; }
+    .sun-svg { width: 100%; max-width: 100%; height: auto; max-height: 110px; display: block; margin: 0 auto; }
+    .sun-times { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--muted); margin-top: 6px; gap: 8px; }
+
+    /* Moon Info Card + SVG Phase */
+    .moon-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .moon-photo-frame {
+      width: 68px; height: 68px; border-radius: 14px; flex-shrink: 0;
+      background: radial-gradient(circle at 30% 25%, #172540, #050912);
+      border: 1px solid rgba(255,255,255,0.14);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; box-shadow: inset 0 0 12px rgba(0,0,0,0.75);
+    }
+    #moonPhaseSvg { width: 64px; height: 64px; display: block; }
+    .moon-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .moon-box { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 10px; text-align: center; }
+    .moon-box .lbl { font-size: 11px; color: var(--muted); }
+    .moon-box .val { font-size: 16px; font-weight: 700; margin-top: 2px; color: #fde68a; }
+
+    /* Weather Symbols Legend */
+    .legend-list { display: grid; gap: 7px; font-size: 11.5px; color: var(--muted); }
+    .legend-bar { height: 8px; border-radius: 99px; margin-top: 4px; }
+    .legend-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .lchip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; font-size: 11px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); color: var(--text); }
+    .ldot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    /* Comparison Table */
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); }
+    table.cmp { width: 100%; border-collapse: collapse; font-size: 12px; }
+    table.cmp th, table.cmp td { padding: 9px 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.07); vertical-align: middle; }
+    table.cmp th { background: rgba(255,255,255,0.05); color: var(--muted); font-weight: 700; }
+    table.cmp tr:last-child td { border-bottom: none; }
+    .tag-ok { color: var(--ok); font-weight: 700; }
+    .tag-warn { color: var(--warn); font-weight: 700; }
+    .tag-bad { color: var(--bad); font-weight: 700; }
+    .tag-muted { color: var(--muted); }
+
+    /* Embedded Radar & Canvas */
+    .radar-frame { width: 100%; height: 255px; border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; background: #050c1a; display: block; }
+    .radar-canvas-wrap { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12); background: #050c1a; }
+    #rainCanvas { width: 100%; height: 245px; display: block; }
+    .radar-controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; font-size: 11.5px; color: var(--muted); flex-wrap: wrap; }
+    .radar-btn-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+    /* Visual Control 3-Zone Scale */
+    .vc-row { margin-bottom: 14px; }
+    .vc-row:last-of-type { margin-bottom: 0; }
+    .vc-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; margin-bottom: 6px; gap: 8px; }
+    .vc-badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .vc-badge.ok { background: rgba(52, 211, 153, 0.2); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.45); }
+    .vc-badge.warn { background: rgba(251, 191, 36, 0.2); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.45); }
+    .vc-badge.bad { background: rgba(248, 113, 113, 0.2); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.45); }
+    .vc-scale { position: relative; height: 10px; border-radius: 99px; background: linear-gradient(90deg, #22c55e 0%, #22c55e 20%, #f59e0b 20%, #f59e0b 50%, #ef4444 50%, #ef4444 100%); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4); }
+    .vc-marker { position: absolute; top: -4px; width: 4px; height: 18px; background: #ffffff; border-radius: 4px; transform: translateX(-50%); box-shadow: 0 0 6px rgba(255, 255, 255, 0.9), 0 0 2px #000; transition: left 0.4s ease; }
+    .vc-legend { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 6px; }
+
+    /* Sky Tracker Alert Box */
+    .sky-alert {
+      border-radius: 14px;
+      padding: 12px 14px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.04);
+      margin-bottom: 12px;
+    }
+    .sky-alert.up { border-color: rgba(52, 211, 153, 0.45); background: rgba(16, 185, 129, 0.12); }
+    .sky-alert.wait { border-color: rgba(251, 191, 36, 0.45); background: rgba(245, 158, 11, 0.12); }
+    .sky-alert.down { border-color: rgba(248, 113, 113, 0.45); background: rgba(239, 68, 68, 0.12); }
+
+    .meta-list { display: grid; gap: 6px; font-size: 12px; color: var(--muted); }
+    .meta-list strong { color: var(--text); }
+
+    .hand-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .hand-item {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 9px 10px;
+      font-size: 12px;
+    }
+    .hand-item strong { display: block; color: var(--text); font-size: 13px; }
+    .hand-item span { color: var(--accent); font-weight: 700; }
+
+    .window-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px;
+      padding: 12px;
+      display: grid;
+      gap: 6px;
+    }
+    .window-range { font-size: 17px; font-weight: 800; color: var(--ok); }
+
+    .tab { display: none; }
+    .tab.active { display: block; }
+
+    /* Bottom Nav */
+    .nav { position: fixed; bottom: 0; width: 100%; max-width: 460px; background: rgba(7, 15, 32, 0.95); border-top: 1px solid var(--card-border); backdrop-filter: blur(16px); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px 10px; z-index: 30; }
+    body.night-red .nav { background: rgba(20, 3, 5, 0.96); }
+    .nav button { background: none; border: none; color: var(--muted); font-size: 10.5px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+    .nav button .ico { font-size: 17px; }
+    .nav button.active { color: var(--accent); font-weight: 700; }
+
+    select { width: 100%; background: rgba(0,0,0,0.32); color: var(--text); border: 1px solid var(--card-border); border-radius: 12px; padding: 9px 10px; font-size: 13px; margin-top: 4px; }
+    .filter-reset { margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="gps-banner" id="gpsBanner">
+      <span id="gpsMsg">⚠️ GPS ยังไม่ได้เปิด — พะวง, สงขลา</span>
+      <div style="display:flex; gap:6px; flex-shrink:0;">
+        <button class="btn btn-sm btn-ghost" onclick="toggleNightRed()" title="โหมดถนอมสายตา">🔴</button>
+        <button class="btn btn-sm" onclick="requestGPS()">เปิด GPS</button>
+      </div>
+    </div>
+
+    <!-- 1. หน้าแรก -->
+    <section class="tab active" id="tab-home">
+      <div class="hero">
+        <canvas id="skyCanvas"></canvas>
+        <div class="hero-overlay">
+          <div class="pill-row">
+            <div class="pill pill-now" id="nowClockPill">🟢 เวลาปัจจุบัน --:-- น.</div>
+            <div class="pill" id="locPill">📍 พะวง, สงขลา</div>
+            <div class="pill" id="consensusPill">กำลังทวนสอบ...</div>
+            <div class="pill" id="pressurePill">-- hPa</div>
+          </div>
+          <div class="hero-score-wrap">
+            <div>
+              <div class="score-big"><span id="scoreVal">--</span><span class="score-sub"> / 100</span></div>
+              <div class="status-badge" id="statusText">กำลังประเมินท้องฟ้า...</div>
+            </div>
+            <div class="hero-temp">
+              <div class="t" id="tempVal">--°</div>
+              <div class="sub" id="moonPhaseText">ข้างขึ้น-ข้างแรม</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="card">
+          <div class="card-title"><span>แนวโน้มเมฆ 12 ชั่วโมงข้างหน้า (ถัดจากปัจจุบัน)</span><span id="windowSummary" style="color:var(--ok);"></span></div>
+          <div class="hourly-grid" id="hourlyGrid"></div>
+        </div>
+
+        <div class="grid2">
+          <div class="stat-box"><div class="stat-label">☁️ เมฆรวม (ECMWF)</div><div class="stat-val" id="cloudVal">--%</div><div class="stat-note">ภาพด้านบนปรับตามจริง</div></div>
+          <div class="stat-box"><div class="stat-label">💨 ลมกระโชก</div><div class="stat-val" id="windVal">-- km/h</div><div class="stat-note" id="windGuide">ความนิ่งขาตั้งกล้อง</div></div>
+          <div class="stat-box"><div class="stat-label">💧 ความชื้น / จุดน้ำค้าง</div><div class="stat-val" id="dewVal">--</div><div class="stat-note" id="dewRisk">ตรวจโอกาสฝ้าเลนส์</div></div>
+          <div class="stat-box"><div class="stat-label">🌧️ โอกาสฝน</div><div class="stat-val" id="rainVal">--%</div><div class="stat-note" id="rainGuide">ชั่วโมงปัจจุบัน</div></div>
+        </div>
+
+        <div class="card sun-arc-wrap">
+          <div class="card-title"><span>โค้งดวงอาทิตย์วันนี้</span><span id="sunDate">วันนี้</span></div>
+          <svg class="sun-svg" viewBox="0 0 320 100" preserveAspectRatio="xMidYMid meet">
+            <path d="M 24 84 Q 160 0 296 84" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="2" stroke-dasharray="4 4"/>
+            <path d="M 24 84 Q 160 0 296 84" fill="none" stroke="#fbbf24" stroke-width="3"/>
+            <line x1="12" y1="84" x2="308" y2="84" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>
+            <circle id="sunDot" cx="160" cy="42" r="7.5" fill="#fde047" />
+          </svg>
+          <div class="sun-times">
+            <span>🌅 ขึ้น <strong id="sunriseVal">--:--</strong></span>
+            <span>🌇 ตก <strong id="sunsetVal">--:--</strong></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>🌕 ดวงจันทร์วันนี้ (ขึ้น–ตก & ข้างขึ้น-แรม)</span><span id="moonIllumBadge" style="color:#fde68a;">--%</span></div>
+          <div class="moon-header">
+            <div>
+              <div style="font-size:15px; font-weight:700; color:var(--text);" id="thaiLunarText">กำลังคำนวณข้างขึ้น-แรม...</div>
+              <div class="stat-note" id="moonVisualNote">ลักษณะตามข้างขึ้น-ข้างแรมของวันนี้</div>
+            </div>
+            <div class="moon-photo-frame" title="ลักษณะดวงจันทร์ตามข้างขึ้น-ข้างแรม">
+              <svg id="moonPhaseSvg" viewBox="0 0 100 100" width="64" height="64" aria-label="Moon phase">
+                <defs>
+                  <clipPath id="moonClip">
+                    <circle cx="50" cy="50" r="42" />
+                  </clipPath>
+                </defs>
+                <circle cx="50" cy="50" r="42" fill="#182235" stroke="rgba(255,255,255,0.18)" stroke-width="2" />
+                <g id="moonLitGroup" clip-path="url(#moonClip)"></g>
+                <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
+              </svg>
+            </div>
+          </div>
+          <div class="moon-row">
+            <div class="moon-box">
+              <div class="lbl">🌙 เวลาขึ้น (โดยประมาณ)</div>
+              <div class="val" id="moonriseVal">--:--</div>
+            </div>
+            <div class="moon-box">
+              <div class="lbl">🌘 เวลาตก (โดยประมาณ)</div>
+              <div class="val" id="moonsetVal">--:--</div>
+            </div>
+          </div>
+          <div class="stat-note" style="margin-top:8px;">คำนวณทางดาราศาสตร์ตามพิกัดและเวลาท้องถิ่น (อาจคลาดเคลื่อนเล็กน้อย ±5–15 นาทีจากประกาศทางการ)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. อากาศ & เวลา -->
+    <section class="tab" id="tab-weather">
+      <div class="container">
+        <div class="card">
+          <div class="card-title"><span>ตารางเปรียบเทียบ 3 แหล่ง (ทวนสอบสด)</span><span id="cmpSyncLabel" style="color:var(--accent);"></span></div>
+          <div class="table-wrap">
+            <table class="cmp">
+              <thead><tr><th>แหล่ง / โมเดล</th><th>เมฆ</th><th>สถานะ/ลัด</th></tr></thead>
+              <tbody id="cmpTableBody">
+                <tr><td>Open-Meteo (ECMWF)</td><td>--</td><td>กำลังโหลด</td></tr>
+                <tr><td>Open-Meteo (GFS)</td><td>--</td><td>กำลังโหลด</td></tr>
+                <tr><td>กรมอุตุฯ (TMD)</td><td>เปิดหน้าเว็บทางการ</td><td><a class="btn btn-sm" href="https://www.tmd.go.th/" target="_blank" rel="noopener">เปิด</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>สัดส่วนเมฆแยกชั้น (Visual Control)</span><span style="font-size:11px;">🟢 ดี 🟡 ระวัง 🔴 แดง</span></div>
+          <div class="vc-row"><div class="vc-head"><span>เมฆชั้นต่ำ <strong id="lowPct">--%</strong></span><span class="vc-badge ok" id="lowBadge">กำลังประเมิน</span></div><div class="vc-scale"><div class="vc-marker" id="lowMarker" style="left:0%;"></div></div></div>
+          <div class="vc-row"><div class="vc-head"><span>เมฆชั้นกลาง <strong id="midPct">--%</strong></span><span class="vc-badge ok" id="midBadge">กำลังประเมิน</span></div><div class="vc-scale"><div class="vc-marker" id="midMarker" style="left:0%;"></div></div></div>
+          <div class="vc-row"><div class="vc-head"><span>เมฆชั้นสูง <strong id="highPct">--%</strong></span><span class="vc-badge ok" id="highBadge">กำลังประเมิน</span></div><div class="vc-scale"><div class="vc-marker" id="highMarker" style="left:0%;"></div></div></div>
+          <div class="vc-legend"><span>0% (ใสมาก)</span><span>เกณฑ์แยกตามชั้นเมฆ</span><span>100% (ทึบ)</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>⏱️ หน้าต่างฟ้าใสต่อเนื่อง (24 ชม. ถัดไป)</span><span id="bestWindowTag" style="color:var(--ok);">กำลังสแกน</span></div>
+          <div class="window-box">
+            <div class="window-range" id="bestWindowRange">--:-- – --:--</div>
+            <div class="stat-note" id="bestWindowDetail">ประเมินจากเมฆรวม ≤ 35%, ลมกระโชก ≤ 25 km/h และโอกาสฝน &lt; 30%</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>🧤 เช็กฝ้าเลนส์ & ความนิ่งหน้างาน</span><span id="dewSpreadBadge">--°C</span></div>
+          <div class="grid2">
+            <div class="stat-box">
+              <div class="stat-label">ส่วนต่างอุณหภูมิ–จุดน้ำค้าง</div>
+              <div class="stat-val" id="weatherDewSpread">--°C</div>
+              <div class="stat-note" id="weatherDewAdvice">รอข้อมูล</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">คำแนะนำอุปกรณ์</div>
+              <div class="stat-val" id="weatherGearVerdict" style="font-size:15px;">--</div>
+              <div class="stat-note" id="weatherGearDetail">รอข้อมูล</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. เรดาร์ & จุดดู -->
+    <section class="tab" id="tab-radar">
+      <div class="container">
+        <div class="card">
+          <div class="card-title">เลือกจุดดูดาว / ปักหมุดเอง</div>
+          <select id="presetLoc" onchange="setPresetLocation()">
+            <option value="7.14,100.59,พะวง สงขลา">พะวง, สงขลา</option>
+            <option value="13.75,100.50,กรุงเทพฯ">กรุงเทพฯ</option>
+            <option value="18.79,98.98,เชียงใหม่">เชียงใหม่</option>
+            <option value="14.97,102.10,นครราชสีมา">นครราชสีมา</option>
+            <option value="5.77,101.07,เบตง ยะลา">เบตง, ยะลา</option>
+          </select>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>เปรียบเทียบ 3 แหล่งแบบเร็ว</span><span>จุดปัจจุบัน</span></div>
+          <div class="table-wrap">
+            <table class="cmp">
+              <thead><tr><th>แหล่ง</th><th>ข้อมูล</th><th>สถานะ/ลัด</th></tr></thead>
+              <tbody id="radarCmpBody">
+                <tr><td>ECMWF (ยุโรป)</td><td>กำลังโหลด</td><td>—</td></tr>
+                <tr><td>GFS (NOAA)</td><td>กำลังโหลด</td><td>—</td></tr>
+                <tr><td>กรมอุตุฯ (TMD)</td><td>เปิดหน้าเว็บทางการ</td><td><a class="btn btn-sm" href="https://www.tmd.go.th/" target="_blank" rel="noopener">เปิด</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+            <button class="btn btn-sm" id="radarRefreshBtn" onclick="refreshBothRadars()">🔄 รีเฟรชทั้ง 2 จุด</button>
+            <a class="btn btn-sm btn-ghost" id="windyLink" target="_blank" rel="noopener">🌪️ Windy เต็มจอ</a>
+            <a class="btn btn-sm btn-ghost" id="rainLink" target="_blank" rel="noopener">🌧️ RainViewer เต็มจอ</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>1. แผนที่เมฆ & ลมสด (Windy)</span><span id="radarCoordLabel"></span></div>
+          <iframe class="radar-frame" id="windyFrame" loading="lazy" allowfullscreen></iframe>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>2. เรดาร์ฝนสด (RainViewer Tile)</span><span id="rainTimeLabel">กำลังโหลด</span></div>
+          <div class="radar-canvas-wrap">
+            <canvas id="rainCanvas" width="430" height="245"></canvas>
+          </div>
+          <div class="radar-controls">
+            <div class="radar-btn-group">
+              <button class="btn btn-sm" id="rainPlayBtn" onclick="toggleRainLoop()">▶️ เล่นย้อนหลัง</button>
+              <button class="btn btn-sm btn-ghost" onclick="refreshBothRadars()">🔄 รีเฟรช</button>
+            </div>
+            <span id="rainFallbackMsg">จุดหมุดอยู่กึ่งกลางแผนที่</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>คู่มืออ่านสีเมฆ / ฝน / ลม (สำหรับคนทั่วไป)</span><span>ไม่ต้องตีความกราฟ</span></div>
+          <div class="legend-list">
+            <div>
+              <strong>🌧️ ระดับฝนบนเรดาร์:</strong>
+              <div class="legend-chips">
+                <span class="lchip"><span class="ldot" style="background:#38bdf8;"></span>ฟ้าอ่อน = ฝนเบา</span>
+                <span class="lchip"><span class="ldot" style="background:#22c55e;"></span>เขียว = ฝนปานกลาง</span>
+                <span class="lchip"><span class="ldot" style="background:#f59e0b;"></span>เหลือง/ส้ม = ฝนหนัก</span>
+                <span class="lchip"><span class="ldot" style="background:#ec4899;"></span>แดง/ม่วง = พายุฝนจัด</span>
+              </div>
+            </div>
+            <div>
+              <strong>☁️ เมฆรวม:</strong> เขียว/ฟ้าใส = ถ่ายได้ · เหลือง = คัดเฟรม · แดง = บังเป้า
+              <div class="legend-bar" style="background:linear-gradient(90deg,#22c55e 25%,#f59e0b 55%,#ef4444 100%);"></div>
+            </div>
+            <div><strong>💨 ลม:</strong> เส้นสั้นและห่าง = ลมเบา · เส้นยาวและถี่ = ลมกระโชกแรง (ระวังภาพสั่น)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ดาวปัจจุบัน -->
+    <section class="tab" id="tab-sky">
+      <div class="container">
+        <div class="card">
+          <div class="card-title"><span>🔭 เช็กตำแหน่งดาว & เวลาถ่ายของคืนนี้</span><span id="skyLocTag" style="color:var(--accent);">พะวง, สงขลา</span></div>
+
+          <div class="grid2" style="margin-bottom:10px;">
+            <div>
+              <div class="stat-label">1. เลือกหมวดหมู่</div>
+              <select id="skyCategorySelect" onchange="onSkyCategoryChange()">
+                <option value="solar">ระบบสุริยะ (ดาวเคราะห์/ดวงจันทร์/พลูโต)</option>
+                <option value="galaxy">กาแล็กซี</option>
+                <option value="nebula">เนบิวลา</option>
+                <option value="cluster">กระจุกดาว</option>
+                <option value="comet">ดาวหาง / เป้าอ้างอิง</option>
+              </select>
+            </div>
+            <div>
+              <div class="stat-label">2. เลือกวัตถุที่สนใจ</div>
+              <select id="skyTargetSelect" onchange="renderSkyTarget()"></select>
+            </div>
+          </div>
+
+          <div class="sky-alert wait" id="skyStatusBox">
+            <div style="display:flex; justify-content:space-between; gap:8px; align-items:center;">
+              <strong id="skyStatusTitle">กำลังคำนวณ...</strong>
+              <span class="pill" id="skyAltPill">มุมเงย --°</span>
+            </div>
+            <div class="stat-note" id="skyStatusDetail" style="margin-top:6px;"></div>
+            <div class="stat-note" id="skyHandCue" style="margin-top:4px; color:#fde68a; font-weight:600;"></div>
+          </div>
+
+          <div class="grid2">
+            <div class="stat-box">
+              <div class="stat-label">🌅 เวลาขึ้นพ้นขอบฟ้า</div>
+              <div class="stat-val" id="skyRiseVal">--:--</div>
+              <div class="stat-note" id="skyRiseAz">ทิศ --</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">🌇 เวลาตก</div>
+              <div class="stat-val" id="skySetVal">--:--</div>
+              <div class="stat-note" id="skySetAz">ทิศ --</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">📸 ช่วงเวลาที่ควรถ่าย</div>
+              <div class="stat-val" id="skyBestWindow" style="font-size:15px;">--:-- – --:--</div>
+              <div class="stat-note">อ้างอิงมุมเงย ≥ 25°</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">🧭 ตำแหน่งตอนนี้</div>
+              <div class="stat-val" id="skyNowAz">--°</div>
+              <div class="stat-note" id="skyTransitVal">สูงสุดราว --:--</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>📚 ข้อมูลน่าสนใจ & ฐานข้อมูลอ้างอิง</span>
+            <div class="card-title-actions">
+              <span id="skyAccuracyBadge" style="color:var(--warn); font-size:11px;">ประมาณในเครื่อง</span>
+              <button class="btn btn-sm btn-ghost" id="btnToggleMeta" onclick="toggleCollapsible('skyMetaBody', 'btnToggleMeta')">ขยาย</button>
+            </div>
+          </div>
+          <div class="collapse-body collapsed" id="skyMetaBody">
+            <div class="meta-list" id="skyMetaBox"></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;" id="skySourceLinks"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>✋ การเล็งดาวด้วยมือ (ชูแขนสุด)</span>
+            <div class="card-title-actions">
+              <span style="font-size:11px;">อ้างอิงมุมเงย</span>
+              <button class="btn btn-sm btn-ghost" id="btnToggleHand" onclick="toggleCollapsible('skyHandBody', 'btnToggleHand')">ขยาย</button>
+            </div>
+          </div>
+          <div class="collapse-body collapsed" id="skyHandBody">
+            <div class="hand-grid">
+              <div class="hand-item"><strong>นิ้วก้อย</strong><span>~ 1°</span></div>
+              <div class="hand-item"><strong>3 นิ้วกลางรวมกัน</strong><span>~ 5°</span></div>
+              <div class="hand-item"><strong>กำปั้น</strong><span>~ 10°</span></div>
+              <div class="hand-item"><strong>กางนิ้วชี้–นิ้วก้อย</strong><span>~ 15°</span></div>
+              <div class="hand-item" style="grid-column:span 2;"><strong>กางเต็มฝ่ามือ</strong><span>~ 25° (เกณฑ์เริ่มถ่ายภาพที่แนะนำ)</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>ตารางมุมเงยตลอดคืนนี้ (ทุก 2 ชม.)</span><span id="skyRefDate"></span></div>
+          <div class="table-wrap">
+            <table class="cmp">
+              <thead><tr><th>เวลา</th><th>มุมเงย</th><th>ทิศ</th><th>สถานะถ่าย</th></tr></thead>
+              <tbody id="skyScheduleBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ปรากฏการณ์ -->
+    <section class="tab" id="tab-events">
+      <div class="container">
+        <div class="card">
+          <div class="card-title"><span>ปฏิทินปรากฏการณ์ทางดาราศาสตร์</span><span id="eventCount" style="color:var(--accent);">0 รายการ</span></div>
+          <div class="grid2" style="margin-bottom:10px;">
+            <div><div class="stat-label">เลือกปี (พ.ศ. ปัจจุบัน / +1)</div><select id="eventYear" onchange="renderEvents()"></select></div>
+            <div>
+              <div class="stat-label">เลือกเดือน</div>
+              <select id="eventMonth" onchange="renderEvents()">
+                <option value="all" selected>ทุกเดือน</option>
+                <option value="1">มกราคม</option><option value="2">กุมภาพันธ์</option><option value="3">มีนาคม</option><option value="4">เมษายน</option>
+                <option value="5">พฤษภาคม</option><option value="6">มิถุนายน</option><option value="7">กรกฎาคม</option><option value="8">สิงหาคม</option>
+                <option value="9">กันยายน</option><option value="10">ตุลาคม</option><option value="11">พฤศจิกายน</option><option value="12">ธันวาคม</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-bottom:10px;"><div class="stat-label">กรองตามชื่อปรากฏการณ์ (เรียง ก.–ฮ.)</div><select id="eventCategory" onchange="renderEvents()"></select></div>
+          <div id="eventsList" style="display:grid; gap:10px;"></div>
+          <div class="filter-reset"><span class="stat-note" id="yearRangeNote">ช่วงปีอัตโนมัติตามเวลาเครื่อง</span><button class="btn btn-sm" onclick="resetEventFilters()">ล้างตัวกรอง</button></div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav">
+      <button class="active" onclick="switchTab('home', this)"><span class="ico">🌙</span><span>หน้าแรก</span></button>
+      <button onclick="switchTab('weather', this)"><span class="ico">☁️</span><span>อากาศ</span></button>
+      <button onclick="switchTab('radar', this)"><span class="ico">🛰️</span><span>เรดาร์</span></button>
+      <button onclick="switchTab('sky', this)"><span class="ico">🔭</span><span>ดาวปัจจุบัน</span></button>
+      <button onclick="switchTab('events', this)"><span class="ico">🌠</span><span>ปรากฏการณ์</span></button>
+    </nav>
+  </div>
+
+  <script>
+    let state = { lat: 7.14, lon: 100.59, name: 'พะวง, สงขลา' };
+    let lastMoonAge = 0;
+    const CLOUD_THRESHOLDS = { low: [15, 35], mid: [25, 50], high: [35, 65] };
+    const THAI_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
+    function toggleCollapsible(bodyId, btnId) {
+      const body = document.getElementById(bodyId);
+      const btn = document.getElementById(btnId);
+      if (!body || !btn) return;
+      const isCollapsed = body.classList.toggle('collapsed');
+      btn.textContent = isCollapsed ? 'ขยาย' : 'ย่อ';
+    }
+
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function deg2rad(d) { return d * Math.PI / 180; }
+    function rad2deg(r) { return r * 180 / Math.PI; }
+    function norm360(d) { return ((d % 360) + 360) % 360; }
+
+    function azToThaiDir(az) {
+      const dirs = ['เหนือ', 'ตะวันออกเฉียงเหนือ', 'ตะวันออก', 'ตะวันออกเฉียงใต้', 'ใต้', 'ตะวันตกเฉียงใต้', 'ตะวันตก', 'ตะวันตกเฉียงเหนือ'];
+      return dirs[Math.round(norm360(az) / 45) % 8];
+    }
+
+    function altToHandCue(altDeg) {
+      if (altDeg <= 0) return 'อยู่ใต้ขอบฟ้า — ยังทาบมือเล็งไม่ได้';
+      let rem = Math.round(altDeg);
+      const parts = [];
+      const palms = Math.floor(rem / 25);
+      if (palms > 0) { parts.push(`กางฝ่ามือ ${palms}x`); rem -= palms * 25; }
+      const fists = Math.floor(rem / 10);
+      if (fists > 0) { parts.push(`กำปั้น ${fists}x`); rem -= fists * 10; }
+      if (rem >= 5) { parts.push('3 นิ้วกลาง'); rem -= 5; }
+      if (rem > 0) { parts.push(`นิ้วก้อย ${rem}x`); }
+      return `ทาบมือเล็ง (ชูแขนสุด): ราว ${parts.join(' + ')}`;
+    }
+
+    function updateNowClockPill() {
+      const now = new Date();
+      const el = document.getElementById('nowClockPill');
+      if (el) el.textContent = `🟢 เวลาปัจจุบัน ${pad2(now.getHours())}:${pad2(now.getMinutes())} น.`;
+    }
+
+    function drawRealisticMoon(age, isRedMode) {
+      const g = document.getElementById('moonLitGroup');
+      if (!g) return;
+      const synodic = 29.53058867;
+      const phase = (((age % synodic) + synodic) % synodic) / synodic;
+      const illum = (1 - Math.cos(phase * Math.PI * 2)) / 2;
+      const litColor = isRedMode ? '#ff6b6b' : '#f8fafc';
+      const darkColor = isRedMode ? '#2a0608' : '#111b2e';
+      const craterColor = isRedMode ? '#b91c1c' : '#cbd5e1';
+
+      let svg = `<rect x="0" y="0" width="100" height="100" fill="${darkColor}" />`;
+      if (illum > 0.02) {
+        const isWaxing = phase < 0.5;
+        const k = Math.cos(phase * Math.PI * 2);
+        const rx = Math.abs(k) * 42;
+        if (illum >= 0.98) svg += `<circle cx="50" cy="50" r="42" fill="${litColor}" />`;
+        else if (isWaxing) svg += `<path d="M 50 8 A 42 42 0 0 1 50 92 A ${rx} 42 0 0 ${k > 0 ? 0 : 1} 50 8 Z" fill="${litColor}" />`;
+        else svg += `<path d="M 50 8 A 42 42 0 0 0 50 92 A ${rx} 42 0 0 ${k > 0 ? 1 : 0} 50 8 Z" fill="${litColor}" />`;
+        svg += `<g fill="${craterColor}" opacity="${isRedMode ? '0.35' : '0.45'}"><circle cx="34" cy="34" r="7" /><circle cx="62" cy="29" r="5" /><circle cx="57" cy="58" r="9" /><circle cx="36" cy="64" r="5.5" /><circle cx="71" cy="48" r="4" /></g>`;
+      }
+      g.innerHTML = svg;
+    }
+
+    function toggleNightRed() {
+      document.body.classList.toggle('night-red');
+      drawRealisticMoon(lastMoonAge, document.body.classList.contains('night-red'));
+      if (rainFrames.length) renderRainFrame(rainFrameIdx);
+    }
+
+    function getThaiLunarInfo(dateObj) {
+      const synodic = 29.53058867;
+      const refNewMoon = new Date('2026-12-09T00:00:00Z');
+      const diffDays = (dateObj.getTime() - refNewMoon.getTime()) / 86400000;
+      const age = ((diffDays % synodic) + synodic) % synodic;
+      const illum = Math.round(((1 - Math.cos((2 * Math.PI * age) / synodic)) / 2) * 100);
+      const lunarDayIndex = Math.floor(age);
+      const phaseStr = lunarDayIndex < 15 ? `ขึ้น ${lunarDayIndex + 1} ค่ำ` : `แรม ${lunarDayIndex - 14} ค่ำ`;
+      const monthsSinceRef = Math.floor(diffDays / synodic);
+      const thaiMonthNum = ((1 + monthsSinceRef - 1) % 12 + 12) % 12 + 1;
+      const thaiMonthLabel = thaiMonthNum === 1 ? 'เดือนอ้าย (1)' : thaiMonthNum === 2 ? 'เดือนยี่ (2)' : `เดือน ${thaiMonthNum}`;
+      return { age, illum, label: `${phaseStr} ${thaiMonthLabel}`, short: phaseStr };
+    }
+
+    function estimateMoonRiseSet(dateObj, lat, lon, moonAge) {
+      const synodic = 29.53058867;
+      const baseSunriseMin = 6 * 60 + 20 - (lon - 100.5) * 4;
+      const shiftMin = (moonAge / synodic) * 24 * 60;
+      const riseMin = ((Math.round(baseSunriseMin + shiftMin)) % 1440 + 1440) % 1440;
+      const setMin = ((riseMin + 12 * 60 + 10) % 1440 + 1440) % 1440;
+      const fmt = (m) => `${pad2(Math.floor(m / 60))}:${pad2(m % 60)}`;
+      return { rise: fmt(riseMin), set: fmt(setMin) };
+    }
+
+    function updateMoonCard() {
+      const now = new Date();
+      const lunar = getThaiLunarInfo(now);
+      lastMoonAge = lunar.age;
+      const rs = estimateMoonRiseSet(now, Number(state.lat), Number(state.lon), lunar.age);
+      document.getElementById('moonPhaseText').textContent = `สว่าง ${lunar.illum}% · ${lunar.short}`;
+      document.getElementById('moonIllumBadge').textContent = `สว่าง ${lunar.illum}%`;
+      document.getElementById('thaiLunarText').textContent = lunar.label;
+      document.getElementById('moonVisualNote').textContent = lunar.age < 15 ? 'สว่างค่อยๆ เพิ่มจากด้านขวา' : 'สว่างค่อยๆ ลดลง เหลือด้านซ้าย';
+      document.getElementById('moonriseVal').textContent = rs.rise + ' น.';
+      document.getElementById('moonsetVal').textContent = rs.set + ' น.';
+      drawRealisticMoon(lunar.age, document.body.classList.contains('night-red'));
+    }
+
+    // --- Sky Tracker ---
+    const SKY_CATALOG = {
+      solar: [
+        { id: 'moon', name: 'ดวงจันทร์ (Moon)', type: 'planet', body: 'Moon', constellation: 'ตามรอบโคจร', mag: 'ราว -12.7', dist: '~384,400 km', tip: 'ใช้ Moon Filter หรือถ่ายช่วงเสี้ยว/ครึ่งดวงเพื่อเห็นหลุมชัด', refUrl: 'https://ssd.jpl.nasa.gov/horizons/app.html' },
+        { id: 'mercury', name: 'ดาวพุธ (Mercury)', type: 'planet', body: 'Mercury', constellation: 'ใกล้ดวงอาทิตย์', mag: 'ราว -1.9 ถึง +5.7', dist: '0.5–1.4 AU', tip: 'สังเกตได้สั้นมากช่วงหัวค่ำหรือเช้ามืด ห้ามส่องหลังดวงอาทิตย์ขึ้น', refUrl: 'https://ssd.jpl.nasa.gov/horizons/app.html' },
+        { id: 'venus', name: 'ดาวศุกร์ (Venus)', type: 'planet', body: 'Venus', constellation: 'ใกล้ดวงอาทิตย์', mag: 'ราว -4.6', dist: '0.3–1.7 AU', tip: 'สว่างที่สุดบนฟ้าหลังดวงจันทร์ ระวังแสงล้นเฟรม', refUrl: 'https://ssd.jpl.nasa.gov/horizons/app.html' },
+        { id: 'mars', name: 'ดาวอังคาร (Mars)', type: 'planet', body: 'Mars', constellation: 'สุริยวิถี', mag: 'ราว -1.5 ถึง +1.8', dist: '0.4–2.7 AU', tip: 'ช่วงใกล้โลกจะเห็นโทนส้มชัดและขนาดเชิงมุมใหญ่ขึ้น', refUrl: 'https://ssd.jpl.nasa.gov/horizons/app.html' },
+        { id: 'jupiter', name: 'ดาวพฤหัสบดี (Jupiter)', type: 'planet', body: 'Jupiter', constellation: 'สุริยวิถี', mag: 'ราว -2.7', dist: '4.0–6.5 AU', tip: 'เหมาะดูแถบเมฆและดวงจันทร์กาลิเลียน 4 ดวง', refUrl: 'https://ssd.jpl.nasa.gov/horizons/app.html' },
+        { id: 'saturn', name: 'ดาวเสาร์ (Saturn)', type: 'planet', body: 'Saturn', constellation: 'สุริยวิถี', mag: 'ราว +0.5', dist: '8.0–11.1 AU', tip: 'เช็กมุมเอียงของวงแหวนก่อนตั้งกำลังขยายสูง', refUrl: 'https://ssd.jpl.nasa.gov/horizons/app.html' },
+        { id: 'uranus', name: 'ดาวยูเรนัส (Uranus)', type: 'planet', body: 'Uranus', constellation: 'สุริยวิถี', mag: 'ราว +5.7', dist: '18–21 AU', tip: 'ต้องใช้แผนที่ดาวเทียบตำแหน่งและฟ้ามืดพอสมควร', refUrl: 'https://ssd.jpl.nasa.gov/horizons/app.html' },
+        { id: 'neptune', name: 'ดาวเนปจูน (Neptune)', type: 'planet', body: 'Neptune', constellation: 'สุริยวิถี', mag: 'ราว +7.8', dist: '29–31 AU', tip: 'เหมาะกับกล้องโทรทรรศน์หรือการซ้อนภาพ (Stacking)', refUrl: 'https://ssd.jpl.nasa.gov/horizons/app.html' },
+        { id: 'pluto', name: 'ดาวพลูโต (Pluto · ดาวเคราะห์แคระ)', type: 'planet', body: 'Pluto', constellation: 'แถบไคเปอร์', mag: 'ราว +14.2', dist: '~35 AU', tip: 'จางมาก ต้องใช้กล้องรูรับแสงใหญ่/ถ่ายเทียบดาวพื้นหลังหลายคืน', refUrl: 'https://ssd.jpl.nasa.gov/horizons/app.html' }
+      ],
+      galaxy: [
+        { id: 'm31', name: 'M31 กาแล็กซีแอนโดรเมดา', type: 'radec', raHours: 0.712, decDeg: 41.27, constellation: 'แอนโดรเมดา', mag: '+3.4', dist: '~2.5 ล้านปีแสง', tip: 'เหมาะกับเลนส์ 50–300mm หรือ Smart Telescope เก็บแกนกลางและแขนฝุ่น', simbad: 'M+31' },
+        { id: 'm33', name: 'M33 กาแล็กซีไตรแองกูลัม', type: 'radec', raHours: 1.564, decDeg: 30.66, constellation: 'สามเหลี่ยม (Triangulum)', mag: '+5.7', dist: '~2.7 ล้านปีแสง', tip: 'ความสว่างผิวต่ำกว่า M31 ต้องฟ้ามืดและเมฆชั้นสูงน้อย', simbad: 'M+33' },
+        { id: 'm51', name: 'M51 กาแล็กซีน้ำวน', type: 'radec', raHours: 13.498, decDeg: 47.20, constellation: 'สุนัขล่าเนื้อ (Canes Venatici)', mag: '+8.4', dist: '~23 ล้านปีแสง', tip: 'เด่นเรื่องโครงสร้างเกลียวคู่ ควรรอให้มุมเงยสูง', simbad: 'M+51' }
+      ],
+      nebula: [
+        { id: 'm42', name: 'M42 เนบิวลานายพราน (Orion)', type: 'radec', raHours: 5.588, decDeg: -5.39, constellation: 'นายพราน (Orion)', mag: '+4.0', dist: '~1,344 ปีแสง', tip: 'เป้ายอดนิยมของซีกฟ้าซีกใต้/ไทย ถ่าย HDR แยกแกนสว่างกับปีกจาง', simbad: 'M+42' },
+        { id: 'ngc7000', name: 'NGC 7000 เนบิวลาอเมริกาเหนือ', type: 'radec', raHours: 20.97, decDeg: 44.33, constellation: 'หงส์ (Cygnus)', mag: '+4.0', dist: '~2,600 ปีแสง', tip: 'พื้นที่กว้าง เหมาะกับฟิลเตอร์/เลนส์มุมกว้างและคืนที่ฟ้าโปร่งยาว', simbad: 'NGC+7000' },
+        { id: 'm8', name: 'M8 เนบิวลารากัวร์ (Lagoon)', type: 'radec', raHours: 18.06, decDeg: -24.38, constellation: 'คนยิงธนู (Sagittarius)', mag: '+6.0', dist: '~4,100 ปีแสง', tip: 'อยู่ค่อนไปทางใต้ ตรวจขอบฟ้าให้โล่งก่อนตั้งกล้อง', simbad: 'M+8' }
+      ],
+      cluster: [
+        { id: 'm45', name: 'M45 กระจุกดาวลูกไก่ (Pleiades)', type: 'radec', raHours: 3.79, decDeg: 24.12, constellation: 'วัว (Taurus)', mag: '+1.6', dist: '~444 ปีแสง', tip: 'เห็นชัดทั้งตาเปล่าและกล้อง ถ่ายรวมนานขึ้นจะเห็นเนบิวลาสะท้อนแสงสีฟ้า', simbad: 'M+45' },
+        { id: 'm13', name: 'M13 กระจุกดาวทรงกลมเฮอร์คิวลีส', type: 'radec', raHours: 16.695, decDeg: 36.46, constellation: 'เฮอร์คิวลีส', mag: '+5.8', dist: '~22,200 ปีแสง', tip: 'รวมดาวหนาแน่นหลายแสนดวง เหมาะกับโฟกัสกลาง–ยาว', simbad: 'M+13' }
+      ],
+      comet: [
+        { id: 'comet-mpc', name: 'ดาวหางล่าสุด (ตรวจค่า Mag & วงโคจรจริง)', type: 'comet', raHours: 2.5, decDeg: 18.0, constellation: 'เปลี่ยนตามวงโคจร', mag: 'รอประกาศล่าสุด', dist: 'เปลี่ยนตามวงโคจร', tip: 'ดาวหางเปลี่ยนความสว่างได้ไวมาก ห้ามใช้พิกัดคงที่ ให้เปิด MPC / COBS ก่อนออกพื้นที่', refUrl: 'https://minorplanetcenter.net/iau/MPEph/MPEph.html' }
+      ]
+    };
+
+    function getJulianDay(dateObj) { return dateObj.getTime() / 86400000 + 2440587.5; }
+
+    function getApproxPlanetRaDec(body, dateObj) {
+      const d = getJulianDay(dateObj) - 2451545.0;
+      const sunL = norm360(280.460 + 0.9856474 * d);
+      const sunG = deg2rad(norm360(357.528 + 0.9856003 * d));
+      const sunLam = deg2rad(norm360(sunL + 1.915 * Math.sin(sunG) + 0.020 * Math.sin(2 * sunG)));
+      const eps = deg2rad(23.439 - 0.0000004 * d);
+      if (body === 'Moon') {
+        const lunar = getThaiLunarInfo(dateObj);
+        const moonLon = sunLam + deg2rad((lunar.age / 29.53058867) * 360);
+        const moonLat = deg2rad(5.14 * Math.sin(d * 0.05));
+        const sinDec = Math.sin(moonLat) * Math.cos(eps) + Math.cos(moonLat) * Math.sin(eps) * Math.sin(moonLon);
+        const y = Math.cos(moonLat) * Math.cos(eps) * Math.sin(moonLon) - Math.sin(moonLat) * Math.sin(eps);
+        const x = Math.cos(moonLat) * Math.cos(moonLon);
+        return { raHours: norm360(rad2deg(Math.atan2(y, x))) / 15, decDeg: rad2deg(Math.asin(sinDec)) };
+      }
+      const offsets = {
+        Mercury: { period: 87.97, maxElong: 22, phase0: 0.4 }, Venus: { period: 224.70, maxElong: 45, phase0: 1.8 },
+        Mars: { period: 686.98, maxElong: 140, phase0: 2.5 }, Jupiter: { period: 4332.59, maxElong: 175, phase0: 1.1 },
+        Saturn: { period: 10759.22, maxElong: 178, phase0: 4.2 }, Uranus: { period: 30688.5, maxElong: 179, phase0: 0.8 },
+        Neptune: { period: 60182.0, maxElong: 179, phase0: 5.2 }, Pluto: { period: 90560.0, maxElong: 179, phase0: 3.1 }
+      };
+      const cfg = offsets[body] || offsets.Mars;
+      const lam = sunLam + deg2rad(cfg.maxElong * Math.sin(d * 2 * Math.PI / cfg.period + cfg.phase0));
+      const beta = deg2rad(body === 'Mars' ? 1.5 * Math.sin(d * 0.01) : body === 'Pluto' ? 6.0 * Math.sin(d * 0.002) : 0.6 * Math.cos(d * 0.005));
+      const sinDec = Math.sin(beta) * Math.cos(eps) + Math.cos(beta) * Math.sin(eps) * Math.sin(lam);
+      const y = Math.cos(beta) * Math.cos(eps) * Math.sin(lam) - Math.sin(beta) * Math.sin(eps);
+      const x = Math.cos(beta) * Math.cos(lam);
+      return { raHours: norm360(rad2deg(Math.atan2(y, x))) / 15, decDeg: rad2deg(Math.asin(sinDec)) };
+    }
+
+    function raDecToAltAz(raHours, decDeg, latDeg, lonDeg, dateObj) {
+      const jd = getJulianDay(dateObj), t = (jd - 2451545.0) / 36525.0;
+      const gmst = norm360(280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * t * t);
+      const lstDeg = norm360(gmst + lonDeg);
+      const haDeg = ((lstDeg - raHours * 15 + 540) % 360) - 180;
+      const ha = deg2rad(haDeg), dec = deg2rad(decDeg), lat = deg2rad(latDeg);
+      const sinAlt = Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(ha);
+      const altDeg = rad2deg(Math.asin(Math.max(-1, Math.min(1, sinAlt))));
+      const denom = Math.max(1e-6, Math.cos(lat) * Math.cos(deg2rad(altDeg)));
+      const cosAz = (Math.sin(dec) - Math.sin(lat) * sinAlt) / denom;
+      let azDeg = rad2deg(Math.acos(Math.max(-1, Math.min(1, cosAz))));
+      if (Math.sin(ha) > 0) azDeg = 360 - azDeg;
+      return { altDeg, azDeg: norm360(azDeg) };
+    }
+
+    function getTargetRaDec(item, dateObj) { return item.type === 'planet' ? getApproxPlanetRaDec(item.body, dateObj) : { raHours: item.raHours, decDeg: item.decDeg }; }
+
+    function scanNightSchedule(item, baseDate) {
+      const lat = Number(state.lat), lon = Number(state.lon);
+      const start = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), 18, 0, 0);
+      const rows = [];
+      let riseTime = null, riseAz = null, setTime = null, setAz = null, maxAlt = -999, transitTime = null, bestStart = null, bestEnd = null;
+      for (let m = 0; m <= 12 * 60; m += 15) {
+        const dt = new Date(start.getTime() + m * 60000);
+        const rd = getTargetRaDec(item, dt);
+        const pos = raDecToAltAz(rd.raHours, rd.decDeg, lat, lon, dt);
+        if (pos.altDeg > maxAlt) { maxAlt = pos.altDeg; transitTime = `${pad2(dt.getHours())}:${pad2(dt.getMinutes())}`; }
+        if (pos.altDeg >= 25) { if (!bestStart) bestStart = dt; bestEnd = dt; }
+        if (m % 120 === 0) rows.push({ time: `${pad2(dt.getHours())}:${pad2(dt.getMinutes())}`, alt: pos.altDeg, az: pos.azDeg });
+      }
+      const dayStart = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), 0, 0, 0);
+      let prevAlt = null;
+      for (let m = 0; m <= 24 * 60; m += 10) {
+        const dt = new Date(dayStart.getTime() + m * 60000);
+        const rd = getTargetRaDec(item, dt);
+        const pos = raDecToAltAz(rd.raHours, rd.decDeg, lat, lon, dt);
+        const tStr = `${pad2(dt.getHours())}:${pad2(dt.getMinutes())}`;
+        if (prevAlt !== null) {
+          if (prevAlt < 0 && pos.altDeg >= 0 && !riseTime) { riseTime = tStr; riseAz = pos.azDeg; }
+          if (prevAlt >= 0 && pos.altDeg < 0 && !setTime) { setTime = tStr; setAz = pos.azDeg; }
+        }
+        prevAlt = pos.altDeg;
+      }
+      return {
+        rows, riseTime: riseTime || 'ไม่ขึ้นวันนี้', riseAz: riseAz !== null ? `${Math.round(riseAz)}° ${azToThaiDir(riseAz)}` : '-',
+        setTime: setTime || 'ไม่ตกวันนี้', setAz: setAz !== null ? `${Math.round(setAz)}° ${azToThaiDir(setAz)}` : '-',
+        transitTime: transitTime || '--:--',
+        bestWindow: bestStart && bestEnd ? `${pad2(bestStart.getHours())}:${pad2(bestStart.getMinutes())} – ${pad2(bestEnd.getHours())}:${pad2(bestEnd.getMinutes())}` : 'มุมเงยไม่ถึง 25° คืนนี้'
+      };
+    }
+
+    function onSkyCategoryChange() {
+      const cat = document.getElementById('skyCategorySelect').value;
+      const list = SKY_CATALOG[cat] || [];
+      document.getElementById('skyTargetSelect').innerHTML = list.map(item => `<option value="${item.id}">${item.name}</option>`).join('');
+      renderSkyTarget();
+    }
+
+    function renderSkyTarget() {
+      const cat = document.getElementById('skyCategorySelect').value;
+      const id = document.getElementById('skyTargetSelect').value;
+      const item = (SKY_CATALOG[cat] || []).find(x => x.id === id) || (SKY_CATALOG[cat] || [])[0];
+      if (!item) return;
+
+      document.getElementById('skyLocTag').textContent = state.name;
+      const now = new Date();
+      const rdNow = getTargetRaDec(item, now);
+      const posNow = raDecToAltAz(rdNow.raHours, rdNow.decDeg, Number(state.lat), Number(state.lon), now);
+      const sched = scanNightSchedule(item, now);
+
+      const box = document.getElementById('skyStatusBox');
+      document.getElementById('skyAltPill').textContent = `มุมเงย ${posNow.altDeg.toFixed(1)}°`;
+      document.getElementById('skyRiseVal').textContent = sched.riseTime + (sched.riseTime.includes(':') ? ' น.' : '');
+      document.getElementById('skyRiseAz').textContent = `ทิศ ${sched.riseAz}`;
+      document.getElementById('skySetVal').textContent = sched.setTime + (sched.setTime.includes(':') ? ' น.' : '');
+      document.getElementById('skySetAz').textContent = `ทิศ ${sched.setAz}`;
+      document.getElementById('skyBestWindow').textContent = sched.bestWindow;
+      document.getElementById('skyNowAz').textContent = `${Math.round(posNow.azDeg)}°`;
+      document.getElementById('skyTransitVal').textContent = `สูงสุดราว ${sched.transitTime} น.`;
+      document.getElementById('skyRefDate').textContent = formatShortThaiDate(now.toISOString().replace('T', ' '));
+      document.getElementById('skyHandCue').textContent = altToHandCue(posNow.altDeg);
+
+      if (posNow.altDeg >= 25) {
+        box.className = 'sky-alert up';
+        document.getElementById('skyStatusTitle').textContent = `🟢 ${item.name} อยู่บนฟ้าและพร้อมถ่ายแล้ว`;
+        document.getElementById('skyStatusDetail').textContent = `ทิศ ${azToThaiDir(posNow.azDeg)} (${Math.round(posNow.azDeg)}°) · ช่วงที่เหมาะถ่ายคืนนี้: ${sched.bestWindow} น.`;
+      } else if (posNow.altDeg > 0) {
+        box.className = 'sky-alert wait';
+        document.getElementById('skyStatusTitle').textContent = `🟡 ${item.name} ขึ้นพ้นขอบฟ้าแล้ว แต่มุมยังต่ำ`;
+        document.getElementById('skyStatusDetail').textContent = `รอให้สูงขึ้นอีกเล็กน้อย · ช่วงที่เหมาะถ่ายคืนนี้: ${sched.bestWindow} น.`;
+      } else if (sched.riseTime !== 'ไม่ขึ้นวันนี้') {
+        box.className = 'sky-alert wait';
+        document.getElementById('skyStatusTitle').textContent = `⏳ ${item.name} ยังไม่ขึ้นพ้นขอบฟ้าในเวลานี้`;
+        document.getElementById('skyStatusDetail').textContent = `จะขึ้นพ้นขอบฟ้าราว ${sched.riseTime} น. · ช่วงเวลาที่ควรถ่าย: ${sched.bestWindow} น.`;
+      } else {
+        box.className = 'sky-alert down';
+        document.getElementById('skyStatusTitle').textContent = `🔴 ${item.name} อยู่ใต้ขอบฟ้าตลอดรอบวันนี้`;
+        document.getElementById('skyStatusDetail').textContent = item.tip;
+      }
+
+      document.getElementById('skyAccuracyBadge').textContent = item.type === 'radec' ? 'พิกัด RA/Dec มาตรฐาน' : 'วงโคจรโดยประมาณ';
+      document.getElementById('skyMetaBox').innerHTML = `
+        <div><strong>กลุ่มดาว / เขต:</strong> ${item.constellation} · <strong>ความสว่าง (Mag):</strong> ${item.mag} · <strong>ระยะ:</strong> ${item.dist}</div>
+        <div><strong>คำแนะนำถ่ายภาพ:</strong> ${item.tip}</div>
+      `;
+
+      const links = [];
+      if (item.simbad) links.push(`<a class="btn btn-sm btn-ghost" href="https://simbad.u-strasbg.fr/simbad/sim-id?Ident=${item.simbad}" target="_blank" rel="noopener">เปิด SIMBAD</a>`);
+      if (item.refUrl) links.push(`<a class="btn btn-sm btn-ghost" href="${item.refUrl}" target="_blank" rel="noopener">ตรวจฐานข้อมูลทางการ</a>`);
+      links.push(`<a class="btn btn-sm btn-ghost" href="https://stellarium-web.org/" target="_blank" rel="noopener">เปิด Stellarium Web</a>`);
+      document.getElementById('skySourceLinks').innerHTML = links.join('');
+
+      document.getElementById('skyScheduleBody').innerHTML = sched.rows.map(r => {
+        let st = '<span class="tag-bad">ใต้ขอบฟ้า</span>';
+        if (r.alt >= 25) st = '<span class="tag-ok">ควรถ่าย</span>';
+        else if (r.alt > 0) st = '<span class="tag-warn">ต่ำ/ระวัง</span>';
+        return `<tr><td>${r.time} น.</td><td>${r.alt.toFixed(1)}°</td><td>${Math.round(r.az)}° ${azToThaiDir(r.az)}</td><td>${st}</td></tr>`;
+      }).join('');
+    }
+
+    function updateWeatherExtras(h, startIdx, temp, dew, wind) {
+      const spread = (Number(temp) - Number(dew)).toFixed(1);
+      const spreadNum = Number(spread);
+      const spreadEl = document.getElementById('weatherDewSpread');
+      const spreadBadge = document.getElementById('dewSpreadBadge');
+      const adviceEl = document.getElementById('weatherDewAdvice');
+      const gearVerdict = document.getElementById('weatherGearVerdict');
+      const gearDetail = document.getElementById('weatherGearDetail');
+
+      spreadEl.textContent = `${spread}°C`;
+      if (spreadNum < 2.5) {
+        spreadBadge.textContent = 'เสี่ยงสูง'; spreadBadge.style.color = 'var(--bad)';
+        adviceEl.textContent = 'อากาศชื้นใกล้จุดน้ำค้าง ฝ้าขึ้นหน้าเลนส์ง่าย';
+        gearVerdict.textContent = 'เปิด Dew Heater';
+        gearDetail.textContent = 'คุมอุณหภูมิเลนส์/กระจกแก้ไขตั้งแต่เริ่มตั้งกล้อง';
+      } else if (spreadNum < 5) {
+        spreadBadge.textContent = 'ระวัง'; spreadBadge.style.color = 'var(--warn)';
+        adviceEl.textContent = 'เริ่มมีความชื้นสะสมช่วงดึก';
+        gearVerdict.textContent = 'เตรียมฮู้ด/ฮีตเตอร์';
+        gearDetail.textContent = 'ตรวจเช็กหน้าเลนส์ทุก 30–45 นาที';
+      } else {
+        spreadBadge.textContent = 'ปลอดภัย'; spreadBadge.style.color = 'var(--ok)';
+        adviceEl.textContent = 'ห่างจากจุดน้ำค้างพอสมควร';
+        gearVerdict.textContent = wind > 25 ? 'ถ่วงขาตั้งกล้อง' : 'พร้อมถ่ายทั่วไป';
+        gearDetail.textContent = wind > 25 ? 'ลมกระโชกแรง ควรลดความยาวโฟกัสหรือถ่วงน้ำหนัก' : 'ความชื้นและลมอยู่ในเกณฑ์ใช้งานได้';
+      }
+
+      const cloudArr = h.cloud_cover_ecmwf_ifs025 || h.cloud_cover || [];
+      const windArr = h.wind_gusts_10m_ecmwf_ifs025 || h.wind_gusts_10m || [];
+      const rainArr = h.precipitation_probability_gfs_seamless || h.precipitation_probability || [];
+      let bestStart = null, bestEnd = null, curStart = null, curEnd = null, bestLen = 0, curLen = 0;
+
+      for (let i = startIdx; i < Math.min(startIdx + 24, h.time.length); i++) {
+        const good = (cloudArr[i] ?? 100) <= 35 && (windArr[i] ?? 99) <= 25 && (rainArr[i] ?? 100) < 30;
+        if (good) {
+          if (curStart === null) curStart = i;
+          curEnd = i; curLen++;
+          if (curLen > bestLen) { bestLen = curLen; bestStart = curStart; bestEnd = curEnd; }
+        } else { curStart = null; curEnd = null; curLen = 0; }
+      }
+
+      if (bestStart !== null && bestEnd !== null) {
+        const t0 = h.time[bestStart].slice(11, 16), t1 = h.time[bestEnd].slice(11, 16);
+        document.getElementById('bestWindowRange').textContent = `${t0} – ${t1} น.`;
+        document.getElementById('bestWindowTag').textContent = `ต่อเนื่อง ${bestLen} ชม.`;
+        document.getElementById('bestWindowDetail').textContent = 'ช่วงที่เมฆรวม ≤ 35%, ลมกระโชก ≤ 25 km/h และโอกาสฝน < 30%';
+      } else {
+        document.getElementById('bestWindowRange').textContent = 'ยังไม่พบช่วงฟ้าใสต่อเนื่อง';
+        document.getElementById('bestWindowTag').textContent = 'รอเช็กเรดาร์';
+        document.getElementById('bestWindowDetail').textContent = 'เมฆหรือลมยังเกินเกณฑ์ตลอด 24 ชม. ถัดไป';
+      }
+    }
+
+    // --- RainViewer Canvas ---
+    let rainFrames = [], rainHost = 'https://tilecache.rainviewer.com', rainFrameIdx = 0, rainTimer = null;
+    function latLonToTile(lat, lon, z) { const n = 2 ** z, x = Math.floor(((lon + 180) / 360) * n), r = lat * Math.PI / 180; return { x, y: Math.floor(((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n) }; }
+    function loadImageSafe(src) { return new Promise((resolve) => { const img = new Image(); img.crossOrigin = 'anonymous'; img.onload = () => resolve(img); img.onerror = () => resolve(null); img.src = src; }); }
+    function updateWindyEmbed(bustCache = false) { const ts = bustCache ? `&_t=${Date.now()}` : ''; document.getElementById('windyFrame').src = `https://embed.windy.com/embed2.html?lat=${state.lat}&lon=${state.lon}&detailLat=${state.lat}&detailLon=${state.lon}&width=440&height=255&zoom=8&level=surface&overlay=clouds&product=ecmwf&menu=&message=true&marker=true&calendar=now&pressure=&type=map&location=coordinates&detail=&metricWind=km%2Fh&metricTemp=%C2%B0C${ts}`; }
+    async function refreshBothRadars() { const btn = document.getElementById('radarRefreshBtn'); if (btn) btn.textContent = '⏳ กำลังรีเฟรช...'; updateWindyEmbed(true); await initRainViewerCanvas(true); const now = new Date(); if (btn) btn.textContent = `🔄 รีเฟรชแล้ว ${pad2(now.getHours())}:${pad2(now.getMinutes())}`; }
+    async function initRainViewerCanvas(bustCache = false) {
+      const timeEl = document.getElementById('rainTimeLabel'), fbEl = document.getElementById('rainFallbackMsg');
+      try {
+        const data = await (await fetch(`https://api.rainviewer.com/public/weather-maps.json${bustCache ? `?t=${Date.now()}` : ''}`, { cache: bustCache ? 'no-store' : 'default' })).json();
+        rainHost = data.host || rainHost; rainFrames = ((data.radar && data.radar.past) || []).slice(-6); rainFrameIdx = Math.max(0, rainFrames.length - 1);
+        if (!rainFrames.length) { timeEl.textContent = 'ไม่มีเฟรมเรดาร์'; return; }
+        await renderRainFrame(rainFrameIdx, bustCache);
+      } catch (e) { timeEl.textContent = 'โหลดไม่ได้'; fbEl.textContent = 'กด "RainViewer เต็มจอ" ด้านบน'; }
+    }
+    async function renderRainFrame(idx, bustCache = false) {
+      const frame = rainFrames[idx]; if (!frame) return;
+      const c = document.getElementById('rainCanvas'), ctx = c.getContext('2d'), z = 6, { x, y } = latLonToTile(Number(state.lat), Number(state.lon), z);
+      const isRed = document.body.classList.contains('night-red');
+      ctx.fillStyle = '#061022'; ctx.fillRect(0, 0, c.width, c.height);
+      const tileSize = 128, ox = c.width / 2 - tileSize * 1.5, oy = c.height / 2 - tileSize * 1.5;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const tx = x + dx, ty = y + dy, px = ox + (dx + 1) * tileSize, py = oy + (dy + 1) * tileSize;
+        const baseImg = await loadImageSafe(`https://tile.openstreetmap.org/${z}/${tx}/${ty}.png`);
+        if (baseImg) { ctx.save(); ctx.filter = isRed ? 'invert(1) hue-rotate(155deg) saturate(2.2) brightness(0.45) contrast(1.2)' : 'invert(1) hue-rotate(180deg) saturate(0.55) brightness(0.58) contrast(1.15)'; ctx.drawImage(baseImg, px, py, tileSize, tileSize); ctx.restore(); }
+        const radarImg = await loadImageSafe(`${rainHost}${frame.path}/256/${z}/${tx}/${ty}/2/1_1.png${bustCache ? `?t=${Date.now()}` : ''}`);
+        if (radarImg) { ctx.globalAlpha = 0.85; ctx.drawImage(radarImg, px, py, tileSize, tileSize); ctx.globalAlpha = 1; }
+      }
+      ctx.strokeStyle = isRed ? '#ff6b6b' : '#60a5fa'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(c.width / 2, c.height / 2, 7, 0, Math.PI * 2); ctx.stroke();
+      const dt = new Date(frame.time * 1000);
+      document.getElementById('rainTimeLabel').textContent = `อัปเดต ${pad2(dt.getHours())}:${pad2(dt.getMinutes())}`;
+      document.getElementById('rainFallbackMsg').textContent = `เฟรม ${idx + 1}/${rainFrames.length} · จุดหมุดอยู่กึ่งกลาง`;
+    }
+    function toggleRainLoop() { const btn = document.getElementById('rainPlayBtn'); if (rainTimer) { clearInterval(rainTimer); rainTimer = null; btn.textContent = '▶️ เล่นย้อนหลัง'; return; } btn.textContent = '⏸️ หยุด'; rainTimer = setInterval(() => { if (!rainFrames.length) return; rainFrameIdx = (rainFrameIdx + 1) % rainFrames.length; renderRainFrame(rainFrameIdx); }, 750); }
+
+    // --- Events ---
+    function getRollingYearsBE() { const currentBE = new Date().getFullYear() + 543; return [currentBE, currentBE + 1]; }
+    function buildEventsByYear() {
+      const [y0, y1] = getRollingYearsBE();
+      const catalog = {
+        2569: [
+          { month: 12, category: 'Super Full Moon (ดวงจันทร์เต็มดวงใกล้โลก)', dateLabel: '24 ธ.ค. 2569', timeHint: 'ช่วงค่ำ–ตลอดคืน', title: 'Super Cold Moon (ดวงจันทร์เต็มดวงใกล้โลก)', note: 'จันทร์เต็มดวงใกล้โลกช่วงปลายปี', icsStart: '20261224T110000Z', icsEnd: '20261224T180000Z' },
+          { month: 12, category: 'ฝนดาวตก', dateLabel: '13–14 ธ.ค. 2569', timeHint: 'เริ่มราว 20:00 น. เป็นต้นไป', title: 'ฝนดาวตกเจมินิดส์ (รอบปี 2569)', note: 'เช็กเมฆชั้นต่ำก่อนตั้งกล้อง', icsStart: '20261213T130000Z', icsEnd: '20261214T210000Z' }
+        ],
+        2570: [
+          { month: 1, category: 'ฝนดาวตก', dateLabel: '3–4 ม.ค. 2570', timeHint: 'หลังเที่ยงคืน–เช้ามืด', title: 'ฝนดาวตกควอดรานติดส์ (รอบปี 2570)', note: 'จุดพีคค่อนข้างสั้น ชวนดูช่วงฟ้าเปิด', icsStart: '20270103T170000Z', icsEnd: '20270104T210000Z' },
+          { month: 2, category: 'ดาวเคราะห์ใกล้โลก (Opposition)', dateLabel: '11 ก.พ. 2570', timeHint: 'ตลอดคืน', title: 'ดาวพฤหัสบดีใกล้โลกที่สุด (Opposition)', note: 'สังเกตแถบเมฆและดวงจันทร์กาลิเลียนได้ดี', icsStart: '20270211T130000Z', icsEnd: '20270211T210000Z' },
+          { month: 8, category: 'ฝนดาวตก', dateLabel: '12–13 ส.ค. 2570', timeHint: 'หลังเที่ยงคืน–เช้ามืด', title: 'ฝนดาวตกเพอร์เซอิดส์ (รอบปี 2570)', note: 'หนึ่งในฝนดาวตกยอดนิยมของปี', icsStart: '20270812T160000Z', icsEnd: '20270813T210000Z' },
+          { month: 10, category: 'ฝนดาวตก', dateLabel: '21 ต.ค. 2570', timeHint: 'ดึก–เช้ามืด', title: 'ฝนดาวตกโอไรออนิดส์ (รอบปี 2570)', note: 'เหมาะกับทริปดูดาวครอบครัว', icsStart: '20271021T160000Z', icsEnd: '20271021T210000Z' }
+        ]
+      };
+      const rows = [];
+      [y0, y1].forEach((yr) => (catalog[yr] || []).forEach((item, i) => rows.push({ id: `${yr}-${item.month}-${i}`, year: yr, ...item })));
+      return rows;
+    }
+
+    let ASTRO_EVENTS = [];
+    function initEventYears() { const [y0, y1] = getRollingYearsBE(); document.getElementById('eventYear').innerHTML = `<option value="${y0}" selected>พ.ศ. ${y0} (${y0 - 543})</option><option value="${y1}">พ.ศ. ${y1} (${y1 - 543})</option>`; document.getElementById('yearRangeNote').textContent = `แสดงอัตโนมัติ ${y0}–${y1}`; }
+    function initEventCategories() { const sorted = Array.from(new Set(ASTRO_EVENTS.map(e => e.category))).sort((a, b) => a.localeCompare(b, 'th')); document.getElementById('eventCategory').innerHTML = `<option value="all" selected>ทั้งหมด</option>` + sorted.map(cat => `<option value="${cat}">${cat}</option>`).join(''); }
+    function resetEventFilters() { document.getElementById('eventMonth').value = 'all'; document.getElementById('eventCategory').value = 'all'; renderEvents(); }
+    function renderEvents() {
+      const year = Number(document.getElementById('eventYear').value), month = document.getElementById('eventMonth').value, category = document.getElementById('eventCategory').value;
+      const filtered = ASTRO_EVENTS.filter(e => e.year === year && (month === 'all' || e.month === Number(month)) && (category === 'all' || e.category === category));
+      document.getElementById('eventCount').textContent = `${filtered.length} รายการ`;
+      document.getElementById('eventsList').innerHTML = filtered.length ? filtered.map(e => `<div class="stat-box"><div style="display:flex; justify-content:space-between; gap:8px;"><div><strong>${e.title}</strong><div class="stat-note" style="color:var(--accent);">${e.category} · ${e.timeHint}</div></div><span class="pill">${e.dateLabel}</span></div><div class="stat-note" style="margin-top:6px;">${e.note}</div><button class="btn" style="margin-top:8px;" onclick="downloadEventICS('${e.id}')">📅 เพิ่มเข้าปฏิทิน (.ics)</button></div>`).join('') : `<div class="stat-box"><div class="stat-label">ไม่พบรายการที่ตรงกับเงื่อนไข</div></div>`;
+    }
+    function downloadEventICS(id) { const e = ASTRO_EVENTS.find(item => item.id === id); if (!e) return; const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', `SUMMARY:${e.title}`, `DTSTART:${e.icsStart}`, `DTEND:${e.icsEnd}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = `astro-${e.id}.ics`; a.click(); }
+
+    function switchTab(id, el) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      if (id === 'home') drawRealisticMoon(lastMoonAge, document.body.classList.contains('night-red'));
+      if (id === 'radar' && rainFrames.length) renderRainFrame(rainFrameIdx);
+      if (id === 'sky') renderSkyTarget();
+    }
+
+    function requestGPS() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(
+        (pos) => { state = { lat: pos.coords.latitude.toFixed(2), lon: pos.coords.longitude.toFixed(2), name: 'พิกัด GPS ปัจจุบัน' }; document.getElementById('gpsMsg').textContent = '✅ เปิด GPS สำเร็จแล้ว'; loadAll(); },
+        (err) => { document.getElementById('gpsMsg').textContent = '⚠️ ไม่ได้รับสิทธิ์ GPS (' + err.message + ')'; }
+      );
+    }
+
+    function setPresetLocation() { const [lat, lon, name] = document.getElementById('presetLoc').value.split(','); state = { lat, lon, name }; document.getElementById('gpsMsg').textContent = '📍 ' + name; loadAll(); }
+    function formatShortThaiDate(isoTime) { return `${Number(isoTime.slice(8, 10))} ${THAI_MONTHS[Number(isoTime.slice(5, 7)) - 1]}`; }
+
+    function updateCloudVC(prefix, pct) {
+      const clamped = Math.max(0, Math.min(100, Number(pct) || 0)), [gMax, yMax] = CLOUD_THRESHOLDS[prefix] || [20, 50];
+      document.getElementById(prefix + 'Pct').textContent = clamped + '%';
+      const marker = document.getElementById(prefix + 'Marker'); marker.style.left = clamped + '%';
+      marker.parentElement.style.background = `linear-gradient(90deg, #22c55e 0%, #22c55e ${gMax}%, #f59e0b ${gMax}%, #f59e0b ${yMax}%, #ef4444 ${yMax}%, #ef4444 100%)`;
+      const badge = document.getElementById(prefix + 'Badge');
+      if (clamped <= gMax) { badge.className = 'vc-badge ok'; badge.textContent = 'ถ่ายภาพได้'; } else if (clamped <= yMax) { badge.className = 'vc-badge warn'; badge.textContent = 'พอได้/คัดเฟรม'; } else { badge.className = 'vc-badge bad'; badge.textContent = 'ไม่แนะนำ'; }
+    }
+
+    function drawSkyScene(cloudPct, windKmh, rainPct) {
+      const canvas = document.getElementById('skyCanvas'), ctx = canvas.getContext('2d'), w = canvas.width = canvas.offsetWidth * 2, h = canvas.height = canvas.offsetHeight * 2; ctx.scale(2, 2);
+      const W = w / 2, H = h / 2, grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, cloudPct > 65 ? '#0b162c' : '#06132b'); grad.addColorStop(0.55, cloudPct > 65 ? '#1b2d4d' : '#133163'); grad.addColorStop(1, '#1e3a5f');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+      const starAlpha = Math.max(0.12, 1 - cloudPct / 115);
+      for (let i = 0; i < 85; i++) { ctx.fillStyle = `rgba(255,255,255,${starAlpha * (0.4 + (i % 5) * 0.14)})`; ctx.beginPath(); ctx.arc((i * 73) % W, (i * 41) % (H * 0.68), (i % 3 === 0) ? 1.5 : 0.8, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = '#0c1b36'; ctx.beginPath(); ctx.moveTo(0, H * 0.72); ctx.quadraticCurveTo(W * 0.28, H * 0.60, W * 0.56, H * 0.71); ctx.quadraticCurveTo(W * 0.82, H * 0.62, W, H * 0.70); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+    }
+
+    function renderSourceTables(cloudEC, tempEC, cloudGFS) {
+      const gfsText = cloudGFS !== null ? `${cloudGFS}%` : 'ไม่ตอบสนอง';
+      const gfsStatus = cloudGFS === null ? '<span class="tag-muted">รอข้อมูล</span>' : (Math.abs(cloudEC - cloudGFS) <= 20 ? '<span class="tag-ok">ตรงกัน</span>' : '<span class="tag-warn">ต่างกัน</span>');
+      const tmdBtn = '<a class="btn btn-sm" href="https://www.tmd.go.th/" target="_blank" rel="noopener">เปิด</a>';
+      document.getElementById('cmpTableBody').innerHTML = `<tr><td><strong>Open-Meteo (ECMWF)</strong></td><td>${cloudEC}% (${Math.round(tempEC)}°C)</td><td><span class="tag-ok">โมเดลยุโรป</span></td></tr><tr><td><strong>Open-Meteo (GFS)</strong></td><td>${gfsText}</td><td>${gfsStatus}</td></tr><tr><td><strong>กรมอุตุฯ (TMD)</strong></td><td>เปิดหน้าเว็บทางการ</td><td>${tmdBtn}</td></tr>`;
+      document.getElementById('radarCmpBody').innerHTML = `<tr><td>ECMWF (ยุโรป)</td><td>เมฆ ${cloudEC}% · ${Math.round(tempEC)}°C</td><td><span class="tag-ok">สด</span></td></tr><tr><td>GFS (NOAA)</td><td>เมฆ ${gfsText}</td><td>${gfsStatus}</td></tr><tr><td>กรมอุตุฯ (TMD)</td><td>เปิดหน้าเว็บทางการ</td><td>${tmdBtn}</td></tr>`;
+    }
+
+    function updateSunArc(sunriseIso, sunsetIso) {
+      if (!sunriseIso || !sunsetIso) return;
+      const sr = String(sunriseIso).slice(11, 16), ss = String(sunsetIso).slice(11, 16);
+      if (!sr.includes(':') || !ss.includes(':')) return;
+      document.getElementById('sunriseVal').textContent = sr + ' น.'; document.getElementById('sunsetVal').textContent = ss + ' น.'; document.getElementById('sunDate').textContent = formatShortThaiDate(String(sunriseIso));
+      const toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5)), now = new Date(), cur = now.getHours() * 60 + now.getMinutes(), t0 = toMin(sr), t1 = toMin(ss);
+      const ratio = Math.max(0, Math.min(1, (cur - t0) / Math.max(1, t1 - t0)));
+      const x = (1 - ratio) ** 2 * 24 + 2 * (1 - ratio) * ratio * 160 + ratio ** 2 * 296, y = (1 - ratio) ** 2 * 84 + 2 * (1 - ratio) * ratio * 0 + ratio ** 2 * 84;
+      const dot = document.getElementById('sunDot'); dot.setAttribute('cx', x.toFixed(1)); dot.setAttribute('cy', y.toFixed(1));
+    }
+
+    async function loadAll() {
+      updateNowClockPill();
+      document.getElementById('locPill').textContent = `📍 ${state.name}`;
+      document.getElementById('radarCoordLabel').textContent = `${state.lat}, ${state.lon}`;
+      document.getElementById('windyLink').href = `https://www.windy.com/?${state.lat},${state.lon},8`;
+      document.getElementById('rainLink').href = `https://www.rainviewer.com/map.html?loc=${state.lat},${state.lon},7`;
+      updateWindyEmbed(false); updateMoonCard(); initRainViewerCanvas(false); renderSkyTarget();
+
+      const omUrl = `https://api.open-meteo.com/v1/forecast?latitude=${state.lat}&longitude=${state.lon}&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,temperature_2m,dew_point_2m,relative_humidity_2m,precipitation_probability,wind_gusts_10m,pressure_msl&daily=sunrise,sunset&models=ecmwf_ifs025,gfs_seamless&timezone=auto`;
+      let om = null; try { om = await (await fetch(omUrl)).json(); } catch (e) {}
+      if (!om || !om.hourly) { document.getElementById('statusText').textContent = '⚠️ ดึงข้อมูลไม่สำเร็จ'; drawSkyScene(30, 10, 0); return; }
+
+      const now = new Date(); let idx = 0;
+      for (let i = 0; i < om.hourly.time.length; i++) { if (new Date(om.hourly.time[i]) >= now) { idx = i; break; } }
+      const h = om.hourly;
+      const cloud = h.cloud_cover_ecmwf_ifs025 ? h.cloud_cover_ecmwf_ifs025[idx] : h.cloud_cover[idx];
+      const cloudGFS = h.cloud_cover_gfs_seamless ? h.cloud_cover_gfs_seamless[idx] : null;
+      const low = h.cloud_cover_low_ecmwf_ifs025 ? h.cloud_cover_low_ecmwf_ifs025[idx] : (h.cloud_cover_low ? h.cloud_cover_low[idx] : 0);
+      const mid = h.cloud_cover_mid_ecmwf_ifs025 ? h.cloud_cover_mid_ecmwf_ifs025[idx] : (h.cloud_cover_mid ? h.cloud_cover_mid[idx] : 0);
+      const high = h.cloud_cover_high_ecmwf_ifs025 ? h.cloud_cover_high_ecmwf_ifs025[idx] : (h.cloud_cover_high ? h.cloud_cover_high[idx] : 0);
+      const wind = h.wind_gusts_10m_ecmwf_ifs025 ? h.wind_gusts_10m_ecmwf_ifs025[idx] : (h.wind_gusts_10m ? h.wind_gusts_10m[idx] : 0);
+      const hum = h.relative_humidity_2m_ecmwf_ifs025 ? h.relative_humidity_2m_ecmwf_ifs025[idx] : (h.relative_humidity_2m ? h.relative_humidity_2m[idx] : 0);
+      const dew = h.dew_point_2m_ecmwf_ifs025 ? h.dew_point_2m_ecmwf_ifs025[idx] : (h.dew_point_2m ? h.dew_point_2m[idx] : 0);
+      const temp = h.temperature_2m_ecmwf_ifs025 ? h.temperature_2m_ecmwf_ifs025[idx] : (h.temperature_2m ? h.temperature_2m[idx] : 0);
+      const rain = h.precipitation_probability_gfs_seamless ? h.precipitation_probability_gfs_seamless[idx] : (h.precipitation_probability ? h.precipitation_probability[idx] : 0);
+      const pressure = h.pressure_msl_ecmwf_ifs025 ? h.pressure_msl_ecmwf_ifs025[idx] : (h.pressure_msl ? h.pressure_msl[idx] : null);
+
+      const score = Math.max(0, Math.min(100, Math.round(100 - low * 0.7 - mid * 0.25 - high * 0.1 - wind * 0.8 - rain * 0.5)));
+      document.getElementById('scoreVal').textContent = score; document.getElementById('tempVal').textContent = `${Math.round(temp)}°`;
+      document.getElementById('statusText').textContent = score >= 70 ? '🟢 ฟ้าเปิด น่าดูดาว/ถ่ายภาพ' : score >= 40 ? '🟡 พอได้ มีเมฆหรือลมบางช่วง' : '🔴 ไม่แนะนำ ฟ้าปิด/ฝน/ลมแรง';
+      document.getElementById('cloudVal').textContent = cloud + '%'; document.getElementById('windVal').textContent = wind + ' km/h';
+      document.getElementById('windGuide').textContent = wind <= 20 ? 'ลมเบานิ่งดี' : wind <= 35 ? 'เริ่มมีกระโชก' : 'ลมแรง ระวังสั่น';
+      document.getElementById('dewVal').textContent = `${hum}% / ${dew}°C`; document.getElementById('dewRisk').textContent = (temp - dew < 3) ? '⚠️ เสี่ยงฝ้าขึ้นหน้าเลนส์' : 'ปลอดภัยจากฝ้า';
+      document.getElementById('rainVal').textContent = rain + '%'; document.getElementById('rainGuide').textContent = rain < 20 ? 'โอกาสฝนต่ำ' : rain < 50 ? 'มีโอกาสฝนประปราย' : 'โอกาสฝนสูง';
+      if (pressure !== null && pressure !== undefined) document.getElementById('pressurePill').textContent = `${Math.round(pressure)} hPa`;
+      updateCloudVC('low', low); updateCloudVC('mid', mid); updateCloudVC('high', high);
+      updateWeatherExtras(h, idx, temp, dew, wind);
+
+      const d = om.daily || {};
+      const sr = (d.sunrise_ecmwf_ifs025 && d.sunrise_ecmwf_ifs025[0]) || (d.sunrise && d.sunrise[0]);
+      const ss = (d.sunset_ecmwf_ifs025 && d.sunset_ecmwf_ifs025[0]) || (d.sunset && d.sunset[0]);
+      if (sr && ss) updateSunArc(sr, ss);
+      drawSkyScene(cloud, wind, rain);
+
+      const grid = document.getElementById('hourlyGrid'); grid.innerHTML = '';
+      let clearCount = 0; const cloudArr = h.cloud_cover_ecmwf_ifs025 || h.cloud_cover;
+      for (let i = idx; i < Math.min(idx + 12, h.time.length); i++) {
+        const cc = cloudArr[i] ?? 0; if (cc <= 35) clearCount++;
+        grid.innerHTML += `<div class="hourly-item"><div class="hourly-date">${formatShortThaiDate(h.time[i])}</div><div class="hourly-time">${h.time[i].slice(11, 16)}</div><div class="hourly-bar"><div class="hourly-fill" style="height:${Math.max(8, cc)}%;"></div></div><strong>${cc}%</strong></div>`;
+      }
+      document.getElementById('windowSummary').textContent = clearCount ? `ฟ้าโปร่ง ${clearCount} ชม.` : 'เมฆมากทั้งช่วง';
+      if (cloudGFS !== null) {
+        const diff = Math.abs(cloud - cloudGFS);
+        document.getElementById('consensusPill').textContent = diff <= 20 ? `✅ 2 โมเดลตรงกัน (${cloud}% / ${cloudGFS}%)` : `⚠️ ต่างกัน (${cloud}% vs ${cloudGFS}%)`;
+        document.getElementById('cmpSyncLabel').textContent = diff <= 20 ? 'สอดคล้องกัน' : 'มีส่วนต่าง';
+      }
+      renderSourceTables(cloud, temp, cloudGFS);
+    }
+
+    ASTRO_EVENTS = buildEventsByYear();
+    initEventYears(); initEventCategories(); renderEvents();
+    onSkyCategoryChange();
+    loadAll();
+    setInterval(updateNowClockPill, 60000);
+  </script>
+</body>
+</html>

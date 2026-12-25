@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#071124" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23071124'/%3E%3Ccircle cx='50' cy='50' r='28' fill='%23fbbf24'/%3E%3Ccircle cx='62' cy='40' r='24' fill='%23071124'/%3E%3Ccircle cx='30' cy='28' r='2.5' fill='%23fff'/%3E%3Ccircle cx='76' cy='68' r='2' fill='%23fff'/%3E%3C/svg%3E">
   <title>Astro Go/No-Go</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;600;700;800&display=swap" rel="stylesheet">
@@ -62,6 +63,14 @@
       font-size: 12px;
       backdrop-filter: blur(10px);
     }
+    .gps-banner.connected {
+      background: rgba(16, 185, 129, 0.16);
+      border-bottom-color: rgba(52, 211, 153, 0.45);
+    }
+    .gps-banner.searching {
+      background: rgba(245, 158, 11, 0.22);
+      border-bottom-color: rgba(251, 191, 36, 0.55);
+    }
     .btn {
       background: linear-gradient(135deg, #60a5fa, #3b82f6);
       color: #fff;
@@ -85,7 +94,6 @@
     }
     body.night-red .btn { background: #b91c1c; color: #ffe5e5; }
 
-    /* Hero Scene */
     .hero { position: relative; height: 280px; overflow: hidden; }
     #skyCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     .hero-overlay {
@@ -118,7 +126,6 @@
     .hero-temp .t { font-size: 26px; font-weight: 700; }
     .hero-temp .sub { font-size: 12px; color: var(--muted); }
 
-    /* Content */
     .container { padding: 14px; display: grid; gap: 12px; }
     .card {
       background: var(--card); border: 1px solid var(--card-border);
@@ -140,7 +147,6 @@
     .stat-val { font-size: 19px; font-weight: 700; margin-top: 3px; word-break: break-word; }
     .stat-note { font-size: 11px; color: var(--muted); margin-top: 3px; }
 
-    /* Hourly 12h Grid */
     .hourly-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
     @media (max-width: 390px) { .hourly-grid { grid-template-columns: repeat(4, 1fr); } }
     .hourly-item {
@@ -153,12 +159,10 @@
     .hourly-bar { height: 30px; width: 7px; background: rgba(255,255,255,0.1); border-radius: 99px; margin: 5px auto; position: relative; overflow: hidden; }
     .hourly-fill { position: absolute; bottom: 0; left: 0; right: 0; border-radius: 99px; background: linear-gradient(180deg, #93c5fd, #3b82f6); }
 
-    /* Sun Arc */
     .sun-arc-wrap { text-align: center; }
     .sun-svg { width: 100%; max-width: 100%; height: auto; max-height: 110px; display: block; margin: 0 auto; }
     .sun-times { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--muted); margin-top: 6px; gap: 8px; }
 
-    /* Moon Info Card + SVG Phase */
     .moon-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .moon-photo-frame {
       width: 68px; height: 68px; border-radius: 14px; flex-shrink: 0;
@@ -173,14 +177,12 @@
     .moon-box .lbl { font-size: 11px; color: var(--muted); }
     .moon-box .val { font-size: 16px; font-weight: 700; margin-top: 2px; color: #fde68a; }
 
-    /* Weather Symbols Legend */
     .legend-list { display: grid; gap: 7px; font-size: 11.5px; color: var(--muted); }
     .legend-bar { height: 8px; border-radius: 99px; margin-top: 4px; }
     .legend-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
     .lchip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; font-size: 11px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); color: var(--text); }
     .ldot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 
-    /* Comparison Table */
     .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); }
     table.cmp { width: 100%; border-collapse: collapse; font-size: 12px; }
     table.cmp th, table.cmp td { padding: 9px 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.07); vertical-align: middle; }
@@ -191,14 +193,12 @@
     .tag-bad { color: var(--bad); font-weight: 700; }
     .tag-muted { color: var(--muted); }
 
-    /* Embedded Radar & Canvas */
     .radar-frame { width: 100%; height: 255px; border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; background: #050c1a; display: block; }
     .radar-canvas-wrap { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12); background: #050c1a; }
     #rainCanvas { width: 100%; height: 245px; display: block; }
     .radar-controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; font-size: 11.5px; color: var(--muted); flex-wrap: wrap; }
     .radar-btn-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 
-    /* Visual Control 3-Zone Scale */
     .vc-row { margin-bottom: 14px; }
     .vc-row:last-of-type { margin-bottom: 0; }
     .vc-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; margin-bottom: 6px; gap: 8px; }
@@ -210,7 +210,6 @@
     .vc-marker { position: absolute; top: -4px; width: 4px; height: 18px; background: #ffffff; border-radius: 4px; transform: translateX(-50%); box-shadow: 0 0 6px rgba(255, 255, 255, 0.9), 0 0 2px #000; transition: left 0.4s ease; }
     .vc-legend { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 6px; }
 
-    /* Sky Tracker Alert Box */
     .sky-alert {
       border-radius: 14px;
       padding: 12px 14px;
@@ -246,27 +245,41 @@
     }
     .window-range { font-size: 17px; font-weight: 800; color: var(--ok); }
 
+    .search-row { display: flex; gap: 8px; margin-top: 8px; }
+    .search-results { display: grid; gap: 6px; margin-top: 8px; }
+    .search-item {
+      text-align: left;
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px;
+      padding: 8px 10px;
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .search-item:hover { border-color: var(--accent); }
+
     .tab { display: none; }
     .tab.active { display: block; }
 
-    /* Bottom Nav */
     .nav { position: fixed; bottom: 0; width: 100%; max-width: 460px; background: rgba(7, 15, 32, 0.95); border-top: 1px solid var(--card-border); backdrop-filter: blur(16px); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px 10px; z-index: 30; }
     body.night-red .nav { background: rgba(20, 3, 5, 0.96); }
     .nav button { background: none; border: none; color: var(--muted); font-size: 10.5px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
     .nav button .ico { font-size: 17px; }
     .nav button.active { color: var(--accent); font-weight: 700; }
 
-    select { width: 100%; background: rgba(0,0,0,0.32); color: var(--text); border: 1px solid var(--card-border); border-radius: 12px; padding: 9px 10px; font-size: 13px; margin-top: 4px; }
+    select, input[type="text"] { width: 100%; background: rgba(0,0,0,0.32); color: var(--text); border: 1px solid var(--card-border); border-radius: 12px; padding: 9px 10px; font-size: 13px; margin-top: 4px; }
     .filter-reset { margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
   </style>
 </head>
 <body>
   <div class="app-shell">
     <div class="gps-banner" id="gpsBanner">
-      <span id="gpsMsg">⚠️ GPS ยังไม่ได้เปิด — พะวง, สงขลา</span>
+      <span id="gpsMsg"><span id="gpsDot">🔴</span> GPS ยังไม่ได้เปิด — พะวง, สงขลา</span>
       <div style="display:flex; gap:6px; flex-shrink:0;">
-        <button class="btn btn-sm btn-ghost" onclick="toggleNightRed()" title="โหมดถนอมสายตา">🔴</button>
-        <button class="btn btn-sm" onclick="requestGPS()">เปิด GPS</button>
+        <button class="btn btn-sm btn-ghost" onclick="toggleNightRed()" title="โหมดถนอมสายตา">👁️</button>
+        <button class="btn btn-sm" id="gpsBtn" onclick="requestGPS()">เปิด GPS</button>
       </div>
     </div>
 
@@ -276,7 +289,7 @@
         <canvas id="skyCanvas"></canvas>
         <div class="hero-overlay">
           <div class="pill-row">
-            <div class="pill pill-now" id="nowClockPill">🟢 เวลาปัจจุบัน --:-- น.</div>
+            <div class="pill pill-now" id="nowClockPill">🟢 เวลาปัจจุบัน --:--:-- น.</div>
             <div class="pill" id="locPill">📍 พะวง, สงขลา</div>
             <div class="pill" id="consensusPill">กำลังทวนสอบ...</div>
             <div class="pill" id="pressurePill">-- hPa</div>
@@ -411,14 +424,19 @@
     <section class="tab" id="tab-radar">
       <div class="container">
         <div class="card">
-          <div class="card-title">เลือกจุดดูดาว / ปักหมุดเอง</div>
+          <div class="card-title"><span>เลือกจุดดูดาว / ค้นหาอำเภอ-จังหวัด</span><span id="radarCoordLabel" style="color:var(--accent);"></span></div>
           <select id="presetLoc" onchange="setPresetLocation()">
-            <option value="7.14,100.59,พะวง สงขลา">พะวง, สงขลา</option>
+            <option value="7.14,100.59,พะวง, สงขลา">พะวง, สงขลา</option>
             <option value="13.75,100.50,กรุงเทพฯ">กรุงเทพฯ</option>
             <option value="18.79,98.98,เชียงใหม่">เชียงใหม่</option>
             <option value="14.97,102.10,นครราชสีมา">นครราชสีมา</option>
-            <option value="5.77,101.07,เบตง ยะลา">เบตง, ยะลา</option>
+            <option value="5.77,101.07,เบตง, ยะลา">เบตง, ยะลา</option>
           </select>
+          <div class="search-row">
+            <input type="text" id="placeSearchInput" placeholder="พิมพ์ชื่ออำเภอ/จังหวัด เช่น หาดใหญ่, ภูเก็ต, น่าน" onkeydown="if(event.key==='Enter') searchPlaces()" />
+            <button class="btn btn-sm" onclick="searchPlaces()">ค้นหา</button>
+          </div>
+          <div class="search-results" id="placeSearchResults"></div>
         </div>
 
         <div class="card">
@@ -441,7 +459,7 @@
         </div>
 
         <div class="card">
-          <div class="card-title"><span>1. แผนที่เมฆ & ลมสด (Windy)</span><span id="radarCoordLabel"></span></div>
+          <div class="card-title"><span>1. แผนที่เมฆ & ลมสด (Windy)</span><span id="radarCoordSub"></span></div>
           <iframe class="radar-frame" id="windyFrame" loading="lazy" allowfullscreen></iframe>
         </div>
 
@@ -599,7 +617,7 @@
               </select>
             </div>
           </div>
-          <div style="margin-bottom:10px;"><div class="stat-label">กรองตามชื่อปรากฏการณ์ (เรียง ก.–ฮ.)</div><select id="eventCategory" onchange="renderEvents()"></select></div>
+          <div style="margin-bottom:10px;"><div class="stat-label">กรองตามหมวดปรากฏการณ์ (เรียง ก.–ฮ.)</div><select id="eventCategory" onchange="renderEvents()"></select></div>
           <div id="eventsList" style="display:grid; gap:10px;"></div>
           <div class="filter-reset"><span class="stat-note" id="yearRangeNote">ช่วงปีอัตโนมัติตามเวลาเครื่อง</span><button class="btn btn-sm" onclick="resetEventFilters()">ล้างตัวกรอง</button></div>
         </div>
@@ -618,8 +636,21 @@
   <script>
     let state = { lat: 7.14, lon: 100.59, name: 'พะวง, สงขลา' };
     let lastMoonAge = 0;
+    let lastWeatherFetch = 0;
     const CLOUD_THRESHOLDS = { low: [15, 35], mid: [25, 50], high: [35, 65] };
     const THAI_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
+    function setGpsBannerStatus(mode, text, btnText) {
+      const banner = document.getElementById('gpsBanner');
+      const msg = document.getElementById('gpsMsg');
+      const btn = document.getElementById('gpsBtn');
+      banner.classList.remove('connected', 'searching');
+      if (mode === 'connected') banner.classList.add('connected');
+      if (mode === 'searching') banner.classList.add('searching');
+      const dot = mode === 'connected' ? '🟢' : mode === 'searching' ? '🟡' : '🔴';
+      msg.innerHTML = `<span>${dot}</span> ${text}`;
+      if (btn && btnText) btn.textContent = btnText;
+    }
 
     function toggleCollapsible(bodyId, btnId) {
       const body = document.getElementById(bodyId);
@@ -655,7 +686,7 @@
     function updateNowClockPill() {
       const now = new Date();
       const el = document.getElementById('nowClockPill');
-      if (el) el.textContent = `🟢 เวลาปัจจุบัน ${pad2(now.getHours())}:${pad2(now.getMinutes())} น.`;
+      if (el) el.textContent = `🟢 เวลาปัจจุบัน ${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())} น.`;
     }
 
     function drawRealisticMoon(age, isRedMode) {
@@ -725,7 +756,6 @@
       drawRealisticMoon(lunar.age, document.body.classList.contains('night-red'));
     }
 
-    // --- Sky Tracker ---
     const SKY_CATALOG = {
       solar: [
         { id: 'moon', name: 'ดวงจันทร์ (Moon)', type: 'planet', body: 'Moon', constellation: 'ตามรอบโคจร', mag: 'ราว -12.7', dist: '~384,400 km', tip: 'ใช้ Moon Filter หรือถ่ายช่วงเสี้ยว/ครึ่งดวงเพื่อเห็นหลุมชัด', refUrl: 'https://ssd.jpl.nasa.gov/horizons/app.html' },
@@ -740,20 +770,35 @@
       ],
       galaxy: [
         { id: 'm31', name: 'M31 กาแล็กซีแอนโดรเมดา', type: 'radec', raHours: 0.712, decDeg: 41.27, constellation: 'แอนโดรเมดา', mag: '+3.4', dist: '~2.5 ล้านปีแสง', tip: 'เหมาะกับเลนส์ 50–300mm หรือ Smart Telescope เก็บแกนกลางและแขนฝุ่น', simbad: 'M+31' },
-        { id: 'm33', name: 'M33 กาแล็กซีไตรแองกูลัม', type: 'radec', raHours: 1.564, decDeg: 30.66, constellation: 'สามเหลี่ยม (Triangulum)', mag: '+5.7', dist: '~2.7 ล้านปีแสง', tip: 'ความสว่างผิวต่ำกว่า M31 ต้องฟ้ามืดและเมฆชั้นสูงน้อย', simbad: 'M+33' },
-        { id: 'm51', name: 'M51 กาแล็กซีน้ำวน', type: 'radec', raHours: 13.498, decDeg: 47.20, constellation: 'สุนัขล่าเนื้อ (Canes Venatici)', mag: '+8.4', dist: '~23 ล้านปีแสง', tip: 'เด่นเรื่องโครงสร้างเกลียวคู่ ควรรอให้มุมเงยสูง', simbad: 'M+51' }
+        { id: 'm33', name: 'M33 กาแล็กซีไตรแองกูลัม', type: 'radec', raHours: 1.564, decDeg: 30.66, constellation: 'สามเหลี่ยม', mag: '+5.7', dist: '~2.7 ล้านปีแสง', tip: 'ความสว่างผิวต่ำกว่า M31 ต้องฟ้ามืดและเมฆชั้นสูงน้อย', simbad: 'M+33' },
+        { id: 'm51', name: 'M51 กาแล็กซีน้ำวน', type: 'radec', raHours: 13.498, decDeg: 47.20, constellation: 'สุนัขล่าเนื้อ', mag: '+8.4', dist: '~23 ล้านปีแสง', tip: 'เด่นเรื่องโครงสร้างเกลียวคู่ ควรรอให้มุมเงยสูง', simbad: 'M+51' },
+        { id: 'm81', name: 'M81 กาแล็กซีของโบเดอ', type: 'radec', raHours: 9.926, decDeg: 69.07, constellation: 'หมีใหญ่', mag: '+6.9', dist: '~12 ล้านปีแสง', tip: 'มักถ่ายคู่กับ M82 ในเฟรมเดียว', simbad: 'M+81' },
+        { id: 'm82', name: 'M82 กาแล็กซีซิการ์', type: 'radec', raHours: 9.931, decDeg: 69.68, constellation: 'หมีใหญ่', mag: '+8.4', dist: '~12 ล้านปีแสง', tip: 'เด่นเรื่องพวยก๊าซสีแดงจาก Starburst', simbad: 'M+82' },
+        { id: 'm101', name: 'M101 กาแล็กซีกังหันลม', type: 'radec', raHours: 14.053, decDeg: 54.35, constellation: 'หมีใหญ่', mag: '+7.9', dist: '~21 ล้านปีแสง', tip: 'แขนกังหันกว้าง ต้องรวมเวลาถ่ายนานในคืนฟ้าใส', simbad: 'M+101' },
+        { id: 'm104', name: 'M104 กาแล็กซีหมวกปีกกว้าง', type: 'radec', raHours: 12.666, decDeg: -11.62, constellation: 'หญิงสาว', mag: '+8.0', dist: '~29 ล้านปีแสง', tip: 'แนวฝุ่นคาดกลางชัดเจน เหมาะกับโฟกัสกลาง–ยาว', simbad: 'M+104' },
+        { id: 'ngc253', name: 'NGC 253 กาแล็กซีรูปปั้นเงิน', type: 'radec', raHours: 0.793, decDeg: -25.29, constellation: 'ช่างปั้น', mag: '+7.2', dist: '~11 ล้านปีแสง', tip: 'เด่นมากในซีกฟ้าใต้/ไทยช่วงปลายปี', simbad: 'NGC+253' }
       ],
       nebula: [
-        { id: 'm42', name: 'M42 เนบิวลานายพราน (Orion)', type: 'radec', raHours: 5.588, decDeg: -5.39, constellation: 'นายพราน (Orion)', mag: '+4.0', dist: '~1,344 ปีแสง', tip: 'เป้ายอดนิยมของซีกฟ้าซีกใต้/ไทย ถ่าย HDR แยกแกนสว่างกับปีกจาง', simbad: 'M+42' },
-        { id: 'ngc7000', name: 'NGC 7000 เนบิวลาอเมริกาเหนือ', type: 'radec', raHours: 20.97, decDeg: 44.33, constellation: 'หงส์ (Cygnus)', mag: '+4.0', dist: '~2,600 ปีแสง', tip: 'พื้นที่กว้าง เหมาะกับฟิลเตอร์/เลนส์มุมกว้างและคืนที่ฟ้าโปร่งยาว', simbad: 'NGC+7000' },
-        { id: 'm8', name: 'M8 เนบิวลารากัวร์ (Lagoon)', type: 'radec', raHours: 18.06, decDeg: -24.38, constellation: 'คนยิงธนู (Sagittarius)', mag: '+6.0', dist: '~4,100 ปีแสง', tip: 'อยู่ค่อนไปทางใต้ ตรวจขอบฟ้าให้โล่งก่อนตั้งกล้อง', simbad: 'M+8' }
+        { id: 'm42', name: 'M42 เนบิวลานายพราน (Orion)', type: 'radec', raHours: 5.588, decDeg: -5.39, constellation: 'นายพราน', mag: '+4.0', dist: '~1,344 ปีแสง', tip: 'เป้ายอดนิยม ถ่าย HDR แยกแกนสว่างกับปีกจาง', simbad: 'M+42' },
+        { id: 'ngc7000', name: 'NGC 7000 เนบิวลาอเมริกาเหนือ', type: 'radec', raHours: 20.97, decDeg: 44.33, constellation: 'หงส์', mag: '+4.0', dist: '~2,600 ปีแสง', tip: 'พื้นที่กว้าง เหมาะกับฟิลเตอร์/เลนส์มุมกว้าง', simbad: 'NGC+7000' },
+        { id: 'm8', name: 'M8 เนบิวลารากัวร์ (Lagoon)', type: 'radec', raHours: 18.06, decDeg: -24.38, constellation: 'คนยิงธนู', mag: '+6.0', dist: '~4,100 ปีแสง', tip: 'อยู่ค่อนไปทางใต้ ตรวจขอบฟ้าให้โล่ง', simbad: 'M+8' },
+        { id: 'm16', name: 'M16 เนบิวลาอินทรี', type: 'radec', raHours: 18.313, decDeg: -13.78, constellation: 'งู', mag: '+6.0', dist: '~7,000 ปีแสง', tip: 'แหล่งกำเนิดเสาแห่งการสร้างสรรค์', simbad: 'M+16' },
+        { id: 'm17', name: 'M17 เนบิวลาโอเมก้า/หงส์', type: 'radec', raHours: 18.347, decDeg: -16.17, constellation: 'คนยิงธนู', mag: '+6.0', dist: '~5,500 ปีแสง', tip: 'สว่างชัดในย่าน H-alpha', simbad: 'M+17' },
+        { id: 'm20', name: 'M20 เนบิวลาไตรฟิด', type: 'radec', raHours: 18.04, decDeg: -23.03, constellation: 'คนยิงธนู', mag: '+6.3', dist: '~5,200 ปีแสง', tip: 'ผสมทั้งเนบิวลาสว่างและเนบิวลาสะท้อนแสง', simbad: 'M+20' },
+        { id: 'm27', name: 'M27 เนบิวลาดัมเบลล์', type: 'radec', raHours: 19.993, decDeg: 22.72, constellation: 'สุนัขจิ้งจอก', mag: '+7.5', dist: '~1,360 ปีแสง', tip: 'เนบิวลาดาวเคราะห์ขนาดใหญ่ ถ่ายง่าย', simbad: 'M+27' },
+        { id: 'm57', name: 'M57 เนบิวลาวงแหวน', type: 'radec', raHours: 18.893, decDeg: 33.03, constellation: 'พิณ', mag: '+8.8', dist: '~2,300 ปีแสง', tip: 'ขนาดเล็ก ต้องใช้กำลังขยายหรือ Crop ช่วย', simbad: 'M+57' },
+        { id: 'ic1805', name: 'IC 1805 เนบิวลาหัวใจ', type: 'radec', raHours: 2.548, decDeg: 61.45, constellation: 'ค้างคาว', mag: '+6.5', dist: '~7,500 ปีแสง', tip: 'เหมาะกับเลนส์ช่วง 135–300mm', simbad: 'IC+1805' }
       ],
       cluster: [
-        { id: 'm45', name: 'M45 กระจุกดาวลูกไก่ (Pleiades)', type: 'radec', raHours: 3.79, decDeg: 24.12, constellation: 'วัว (Taurus)', mag: '+1.6', dist: '~444 ปีแสง', tip: 'เห็นชัดทั้งตาเปล่าและกล้อง ถ่ายรวมนานขึ้นจะเห็นเนบิวลาสะท้อนแสงสีฟ้า', simbad: 'M+45' },
-        { id: 'm13', name: 'M13 กระจุกดาวทรงกลมเฮอร์คิวลีส', type: 'radec', raHours: 16.695, decDeg: 36.46, constellation: 'เฮอร์คิวลีส', mag: '+5.8', dist: '~22,200 ปีแสง', tip: 'รวมดาวหนาแน่นหลายแสนดวง เหมาะกับโฟกัสกลาง–ยาว', simbad: 'M+13' }
+        { id: 'm45', name: 'M45 กระจุกดาวลูกไก่ (Pleiades)', type: 'radec', raHours: 3.79, decDeg: 24.12, constellation: 'วัว', mag: '+1.6', dist: '~444 ปีแสง', tip: 'เห็นชัดทั้งตาเปล่าและกล้อง ถ่ายรวมนานขึ้นจะเห็นฝุ่นฟ้า', simbad: 'M+45' },
+        { id: 'm13', name: 'M13 กระจุกดาวทรงกลมเฮอร์คิวลีส', type: 'radec', raHours: 16.695, decDeg: 36.46, constellation: 'เฮอร์คิวลีส', mag: '+5.8', dist: '~22,200 ปีแสง', tip: 'รวมดาวหนาแน่นหลายแสนดวง', simbad: 'M+13' },
+        { id: 'm35', name: 'M35 กระจุกดาวเปิดคนคู่', type: 'radec', raHours: 6.148, decDeg: 24.33, constellation: 'คนคู่', mag: '+5.3', dist: '~2,800 ปีแสง', tip: 'ถ่ายคู่กับ NGC 2158 ได้สวยมาก', simbad: 'M+35' },
+        { id: 'm44', name: 'M44 กระจุกรางหญ้า (Beehive)', type: 'radec', raHours: 8.668, decDeg: 19.67, constellation: 'ปู', mag: '+3.7', dist: '~577 ปีแสง', tip: 'เหมาะกับกล้องสองตาและเลนส์มุมกว้าง', simbad: 'M+44' },
+        { id: 'hdouble', name: 'NGC 869/884 กระจุกดาวคู่', type: 'radec', raHours: 2.33, decDeg: 57.13, constellation: 'เพอร์ซิอุส', mag: '+4.3', dist: '~7,500 ปีแสง', tip: 'เด่นเรื่องสีดาวส้มตัดกับน้ำเงิน', simbad: 'NGC+869' },
+        { id: 'omegacen', name: 'Omega Centauri (NGC 5139)', type: 'radec', raHours: 13.447, decDeg: -47.48, constellation: 'คนครึ่งม้า', mag: '+3.9', dist: '~17,000 ปีแสง', tip: 'กระจุกดาวทรงกลมใหญ่ที่สุดที่เห็นได้', simbad: 'NGC+5139' }
       ],
       comet: [
-        { id: 'comet-mpc', name: 'ดาวหางล่าสุด (ตรวจค่า Mag & วงโคจรจริง)', type: 'comet', raHours: 2.5, decDeg: 18.0, constellation: 'เปลี่ยนตามวงโคจร', mag: 'รอประกาศล่าสุด', dist: 'เปลี่ยนตามวงโคจร', tip: 'ดาวหางเปลี่ยนความสว่างได้ไวมาก ห้ามใช้พิกัดคงที่ ให้เปิด MPC / COBS ก่อนออกพื้นที่', refUrl: 'https://minorplanetcenter.net/iau/MPEph/MPEph.html' }
+        { id: 'comet-mpc', name: 'ดาวหางล่าสุด (ตรวจค่า Mag & วงโคจรจริง)', type: 'comet', raHours: 2.5, decDeg: 18.0, constellation: 'เปลี่ยนตามวงโคจร', mag: 'รอประกาศล่าสุด', dist: 'เปลี่ยนตามวงโคจร', tip: 'ดาวหางเปลี่ยนความสว่างไวมาก ให้เปิด MPC / COBS ก่อนออกพื้นที่', refUrl: 'https://minorplanetcenter.net/iau/MPEph/MPEph.html' }
       ]
     };
 
@@ -962,6 +1007,32 @@
       }
     }
 
+    async function searchPlaces() {
+      const q = document.getElementById('placeSearchInput').value.trim();
+      const box = document.getElementById('placeSearchResults');
+      if (!q) return;
+      box.innerHTML = '<div class="stat-note">กำลังค้นหา...</div>';
+      try {
+        const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=th&format=json`;
+        const data = await (await fetch(url)).json();
+        const list = data.results || [];
+        if (!list.length) { box.innerHTML = '<div class="stat-note">ไม่พบสถานที่ ลองพิมพ์ชื่อภาษาอังกฤษหรือชื่อจังหวัด</div>'; return; }
+        box.innerHTML = list.map(r => {
+          const label = [r.name, r.admin2, r.admin1, r.country_code].filter(Boolean).join(', ');
+          return `<button class="search-item" onclick="selectSearchedPlace(${r.latitude}, ${r.longitude}, '${label.replace(/'/g, '')}')">📍 ${label} (${r.latitude.toFixed(2)}, ${r.longitude.toFixed(2)})</button>`;
+        }).join('');
+      } catch (e) {
+        box.innerHTML = '<div class="stat-note">ค้นหาไม่สำเร็จชั่วคราว</div>';
+      }
+    }
+
+    function selectSearchedPlace(lat, lon, name) {
+      state = { lat: Number(lat).toFixed(2), lon: Number(lon).toFixed(2), name };
+      document.getElementById('placeSearchResults').innerHTML = '';
+      setGpsBannerStatus('connected', `เลือกสถานที่: ${name}`, 'อัปเดต GPS');
+      loadAll(true);
+    }
+
     // --- RainViewer Canvas ---
     let rainFrames = [], rainHost = 'https://tilecache.rainviewer.com', rainFrameIdx = 0, rainTimer = null;
     function latLonToTile(lat, lon, z) { const n = 2 ** z, x = Math.floor(((lon + 180) / 360) * n), r = lat * Math.PI / 180; return { x, y: Math.floor(((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n) }; }
@@ -1003,14 +1074,20 @@
       const [y0, y1] = getRollingYearsBE();
       const catalog = {
         2569: [
-          { month: 12, category: 'Super Full Moon (ดวงจันทร์เต็มดวงใกล้โลก)', dateLabel: '24 ธ.ค. 2569', timeHint: 'ช่วงค่ำ–ตลอดคืน', title: 'Super Cold Moon (ดวงจันทร์เต็มดวงใกล้โลก)', note: 'จันทร์เต็มดวงใกล้โลกช่วงปลายปี', icsStart: '20261224T110000Z', icsEnd: '20261224T180000Z' },
-          { month: 12, category: 'ฝนดาวตก', dateLabel: '13–14 ธ.ค. 2569', timeHint: 'เริ่มราว 20:00 น. เป็นต้นไป', title: 'ฝนดาวตกเจมินิดส์ (รอบปี 2569)', note: 'เช็กเมฆชั้นต่ำก่อนตั้งกล้อง', icsStart: '20261213T130000Z', icsEnd: '20261214T210000Z' }
+          { month: 1, category: 'ฝนดาวตก', dateLabel: '3–4 ม.ค. 2569', timeHint: 'ดึก–เช้ามืด', title: 'ฝนดาวตกควอดรานติดส์ (2569)', note: 'ฝนดาวตกต้นปี', icsStart: '20260103T170000Z', icsEnd: '20260104T210000Z' },
+          { month: 8, category: 'ฝนดาวตก', dateLabel: '12–13 ส.ค. 2569', timeHint: 'หลังเที่ยงคืน', title: 'ฝนดาวตกเพอร์เซอิดส์ (2569)', note: 'ฝนดาวตกยอดนิยม', icsStart: '20260812T160000Z', icsEnd: '20260813T210000Z' },
+          { month: 10, category: 'ฝนดาวตก', dateLabel: '21 ต.ค. 2569', timeHint: 'ดึก–เช้ามืด', title: 'ฝนดาวตกโอไรออนิดส์ (2569)', note: 'เหมาะดูกับครอบครัว', icsStart: '20261021T160000Z', icsEnd: '20261021T210000Z' },
+          { month: 12, category: 'ฝนดาวตก', dateLabel: '13–14 ธ.ค. 2569', timeHint: 'เริ่มราว 20:00 น.', title: 'ฝนดาวตกเจมินิดส์ (2569)', note: 'เช็กเมฆชั้นต่ำก่อนตั้งกล้อง', icsStart: '20261213T130000Z', icsEnd: '20261214T210000Z' },
+          { month: 12, category: 'Super Full Moon', dateLabel: '24 ธ.ค. 2569', timeHint: 'ตลอดคืน', title: 'Super Cold Moon (2569)', note: 'ดวงจันทร์เต็มดวงใกล้โลก', icsStart: '20261224T110000Z', icsEnd: '20261224T180000Z' }
         ],
         2570: [
-          { month: 1, category: 'ฝนดาวตก', dateLabel: '3–4 ม.ค. 2570', timeHint: 'หลังเที่ยงคืน–เช้ามืด', title: 'ฝนดาวตกควอดรานติดส์ (รอบปี 2570)', note: 'จุดพีคค่อนข้างสั้น ชวนดูช่วงฟ้าเปิด', icsStart: '20270103T170000Z', icsEnd: '20270104T210000Z' },
-          { month: 2, category: 'ดาวเคราะห์ใกล้โลก (Opposition)', dateLabel: '11 ก.พ. 2570', timeHint: 'ตลอดคืน', title: 'ดาวพฤหัสบดีใกล้โลกที่สุด (Opposition)', note: 'สังเกตแถบเมฆและดวงจันทร์กาลิเลียนได้ดี', icsStart: '20270211T130000Z', icsEnd: '20270211T210000Z' },
-          { month: 8, category: 'ฝนดาวตก', dateLabel: '12–13 ส.ค. 2570', timeHint: 'หลังเที่ยงคืน–เช้ามืด', title: 'ฝนดาวตกเพอร์เซอิดส์ (รอบปี 2570)', note: 'หนึ่งในฝนดาวตกยอดนิยมของปี', icsStart: '20270812T160000Z', icsEnd: '20270813T210000Z' },
-          { month: 10, category: 'ฝนดาวตก', dateLabel: '21 ต.ค. 2570', timeHint: 'ดึก–เช้ามืด', title: 'ฝนดาวตกโอไรออนิดส์ (รอบปี 2570)', note: 'เหมาะกับทริปดูดาวครอบครัว', icsStart: '20271021T160000Z', icsEnd: '20271021T210000Z' }
+          { month: 1, category: 'ฝนดาวตก', dateLabel: '3–4 ม.ค. 2570', timeHint: 'หลังเที่ยงคืน–เช้ามืด', title: 'ฝนดาวตกควอดรานติดส์ (2570)', note: 'จุดพีคสั้น ชวนดูช่วงฟ้าเปิด', icsStart: '20270103T170000Z', icsEnd: '20270104T210000Z' },
+          { month: 2, category: 'ดาวเคราะห์ใกล้โลก (Opposition)', dateLabel: '11 ก.พ. 2570', timeHint: 'ตลอดคืน', title: 'ดาวพฤหัสบดีใกล้โลกที่สุด (2570)', note: 'สังเกตแถบเมฆและดวงจันทร์กาลิเลียน', icsStart: '20270211T130000Z', icsEnd: '20270211T210000Z' },
+          { month: 2, category: 'จันทรุปราคา', dateLabel: '20–21 ก.พ. 2570', timeHint: 'ช่วงค่ำ–ดึก', title: 'จันทรุปราคาเงามัว (2570)', note: 'ตรวจเวลาตามประกาศ NARIT', icsStart: '20270220T150000Z', icsEnd: '20270220T20000Z' },
+          { month: 8, category: 'ฝนดาวตก', dateLabel: '12–13 ส.ค. 2570', timeHint: 'หลังเที่ยงคืน–เช้ามืด', title: 'ฝนดาวตกเพอร์เซอิดส์ (2570)', note: 'ฝนดาวตกยอดนิยมประจำปี', icsStart: '20270812T160000Z', icsEnd: '20270813T210000Z' },
+          { month: 8, category: 'สุริยุปราคา', dateLabel: '2 ส.ค. 2570', timeHint: 'ช่วงกลางวัน', title: 'สุริยุปราคาเต็มดวง (2570)', note: 'ห้ามมองตรงโดยไม่มีฟิลเตอร์', icsStart: '20270802T080000Z', icsEnd: '20270802T120000Z' },
+          { month: 10, category: 'ฝนดาวตก', dateLabel: '21 ต.ค. 2570', timeHint: 'ดึก–เช้ามืด', title: 'ฝนดาวตกโอไรออนิดส์ (2570)', note: 'เหมาะกับทริปดูดาวครอบครัว', icsStart: '20271021T160000Z', icsEnd: '20271021T210000Z' },
+          { month: 12, category: 'ฝนดาวตก', dateLabel: '14 ธ.ค. 2570', timeHint: 'ค่ำ–เช้ามืด', title: 'ฝนดาวตกเจมินิดส์ (2570)', note: 'อัตราตกสูงช่วงปลายปี', icsStart: '20271214T130000Z', icsEnd: '20271214T210000Z' }
         ]
       };
       const rows = [];
@@ -1041,14 +1118,33 @@
     }
 
     function requestGPS() {
-      if (!navigator.geolocation) return;
+      if (!navigator.geolocation) {
+        setGpsBannerStatus('disconnected', 'อุปกรณ์ไม่รองรับ GPS', 'เปิด GPS');
+        return;
+      }
+      setGpsBannerStatus('searching', 'กำลังค้นหาพิกัด GPS...', 'กำลังหา...');
       navigator.geolocation.getCurrentPosition(
-        (pos) => { state = { lat: pos.coords.latitude.toFixed(2), lon: pos.coords.longitude.toFixed(2), name: 'พิกัด GPS ปัจจุบัน' }; document.getElementById('gpsMsg').textContent = '✅ เปิด GPS สำเร็จแล้ว'; loadAll(); },
-        (err) => { document.getElementById('gpsMsg').textContent = '⚠️ ไม่ได้รับสิทธิ์ GPS (' + err.message + ')'; }
+        (pos) => {
+          state = { lat: pos.coords.latitude.toFixed(2), lon: pos.coords.longitude.toFixed(2), name: 'พิกัด GPS ปัจจุบัน' };
+          setGpsBannerStatus('connected', 'เชื่อมต่อ GPS สำเร็จแล้ว', 'อัปเดต GPS');
+          loadAll(true);
+        },
+        (err) => {
+          setGpsBannerStatus('disconnected', `เปิด GPS ไม่สำเร็จ (${err.message})`, 'ลองใหม่');
+        },
+        { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
       );
     }
 
-    function setPresetLocation() { const [lat, lon, name] = document.getElementById('presetLoc').value.split(','); state = { lat, lon, name }; document.getElementById('gpsMsg').textContent = '📍 ' + name; loadAll(); }
+    async function autoCheckGpsPermission() {
+      if (!navigator.permissions || !navigator.permissions.query) return;
+      try {
+        const status = await navigator.permissions.query({ name: 'geolocation' });
+        if (status.state === 'granted') requestGPS();
+      } catch (e) {}
+    }
+
+    function setPresetLocation() { const [lat, lon, name] = document.getElementById('presetLoc').value.split(','); state = { lat, lon, name }; setGpsBannerStatus('disconnected', `เลือกจุด: ${name}`, 'เปิด GPS'); loadAll(true); }
     function formatShortThaiDate(isoTime) { return `${Number(isoTime.slice(8, 10))} ${THAI_MONTHS[Number(isoTime.slice(5, 7)) - 1]}`; }
 
     function updateCloudVC(prefix, pct) {
@@ -1089,13 +1185,18 @@
       const dot = document.getElementById('sunDot'); dot.setAttribute('cx', x.toFixed(1)); dot.setAttribute('cy', y.toFixed(1));
     }
 
-    async function loadAll() {
+    async function loadAll(force = false) {
+      const nowMs = Date.now();
+      if (!force && nowMs - lastWeatherFetch < 60000 && lastWeatherFetch !== 0) return;
+      lastWeatherFetch = nowMs;
+
       updateNowClockPill();
       document.getElementById('locPill').textContent = `📍 ${state.name}`;
       document.getElementById('radarCoordLabel').textContent = `${state.lat}, ${state.lon}`;
+      document.getElementById('radarCoordSub').textContent = state.name;
       document.getElementById('windyLink').href = `https://www.windy.com/?${state.lat},${state.lon},8`;
       document.getElementById('rainLink').href = `https://www.rainviewer.com/map.html?loc=${state.lat},${state.lon},7`;
-      updateWindyEmbed(false); updateMoonCard(); initRainViewerCanvas(false); renderSkyTarget();
+      updateWindyEmbed(force); updateMoonCard(); initRainViewerCanvas(force); renderSkyTarget();
 
       const omUrl = `https://api.open-meteo.com/v1/forecast?latitude=${state.lat}&longitude=${state.lon}&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,temperature_2m,dew_point_2m,relative_humidity_2m,precipitation_probability,wind_gusts_10m,pressure_msl&daily=sunrise,sunset&models=ecmwf_ifs025,gfs_seamless&timezone=auto`;
       let om = null; try { om = await (await fetch(omUrl)).json(); } catch (e) {}
@@ -1151,8 +1252,20 @@
     ASTRO_EVENTS = buildEventsByYear();
     initEventYears(); initEventCategories(); renderEvents();
     onSkyCategoryChange();
-    loadAll();
-    setInterval(updateNowClockPill, 60000);
+    loadAll(true);
+    autoCheckGpsPermission();
+
+    setInterval(updateNowClockPill, 1000);
+    setInterval(() => {
+      if (document.getElementById('tab-sky').classList.contains('active')) renderSkyTarget();
+    }, 5000);
+    setInterval(() => loadAll(true), 600000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        updateNowClockPill();
+        loadAll(true);
+      }
+    });
   </script>
 </body>
 </html>

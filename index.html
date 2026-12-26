@@ -762,28 +762,56 @@
     }
 
     // แก้ A: เอา mix-blend-mode:multiply ออก เพื่อให้ผิว moon.png แสดงสีจริงสวยคมชัด
+    function getThaiLunarInfo(dateObj) {
+      const synodic = 29.53058867;
+      const refFullMoon = new Date('2026-12-24T11:00:00Z');
+      const diffDays = (dateObj.getTime() - refFullMoon.getTime()) / 86400000;
+      const ageFromFull = ((diffDays % synodic) + synodic) % synodic;
+      const age = (ageFromFull + synodic / 2) % synodic;
+      const illum = Math.round(((1 + Math.cos((2 * Math.PI * ageFromFull) / synodic)) / 2) * 100);
+
+      let short;
+      if (ageFromFull < 0.75) {
+        short = 'ขึ้น 15 ค่ำ';
+      } else if (ageFromFull < 14.75) {
+        const k = Math.max(1, Math.min(14, Math.round(ageFromFull)));
+        short = `แรม ${k} ค่ำ`;
+      } else {
+        const k = Math.max(1, Math.min(14, Math.round(ageFromFull - 14.5)));
+        short = `ขึ้น ${k} ค่ำ`;
+      }
+      return { age, ageFromFull, illum, label: `${short} เดือนอ้าย (1)`, short };
+    }
+
     function drawRealisticMoon(age, isRedMode) {
       const g = document.getElementById('moonLitGroup');
       if (!g) return;
       const synodic = 29.53058867;
       const phase = (((age % synodic) + synodic) % synodic) / synodic;
-      const k = Math.cos(phase * Math.PI * 2);
-      const rx = Math.abs(k) * 42;
+      const illumRatio = (1 - Math.cos(phase * Math.PI * 2)) / 2;
       const isWaxing = phase < 0.5;
       const filterCss = isRedMode
-        ? 'sepia(1) hue-rotate(-55deg) saturate(3.2) brightness(1.15) contrast(1.15)'
-        : 'brightness(1.22) contrast(1.12) saturate(1.08)';
+        ? 'sepia(1) hue-rotate(-55deg) saturate(3.8) brightness(1.35) contrast(1.25)'
+        : 'brightness(1.48) contrast(1.22) saturate(1.15)';
 
-      let shadowPath = '';
-      if (phase > 0.03 && phase < 0.97) {
-        shadowPath = isWaxing
-          ? `<path d="M 50 8 A 42 42 0 0 0 50 92 A ${rx} 42 0 0 ${k > 0 ? 1 : 0} 50 8 Z" fill="rgba(4,9,20,0.68)"/>`
-          : `<path d="M 50 8 A 42 42 0 0 1 50 92 A ${rx} 42 0 0 ${k > 0 ? 0 : 1} 50 8 Z" fill="rgba(4,9,20,0.68)"/>`;
+      // วาดเสี้ยวเงาเฉพาะฝั่งที่มืดจริง (แรม 2 ค่ำ illumRatio ~ 0.96 จะมีเงาบางๆ แค่ขอบขวา)
+      let shadowOverlay = '';
+      if (illumRatio < 0.985) {
+        const darkFraction = 1 - illumRatio;
+        const rx = Math.max(4, Math.min(42, darkFraction * 52));
+        if (isWaxing) {
+          // ข้างขึ้น: เงาอยู่ด้านซ้าย
+          shadowOverlay = `<path d="M 50 8 A 42 42 0 0 0 50 92 A ${rx} 42 0 0 1 50 8 Z" fill="rgba(4,9,20,0.78)"/>`;
+        } else {
+          // ข้างแรม: เงาอยู่ด้านขวา
+          shadowOverlay = `<path d="M 50 8 A 42 42 0 0 1 50 92 A ${rx} 42 0 0 0 50 8 Z" fill="rgba(4,9,20,0.78)"/>`;
+        }
       }
 
       g.innerHTML = `
-        <image href="moon.png" x="6" y="6" width="88" height="88" preserveAspectRatio="xMidYMid slice" style="filter:${filterCss};"/>
-        ${shadowPath}
+        <image href="moon.png" x="4" y="4" width="92" height="92" preserveAspectRatio="xMidYMid slice" style="filter:${filterCss};"/>
+        ${shadowOverlay}
+        <circle cx="50" cy="50" r="41" fill="none" stroke="rgba(255,245,214,0.22)" stroke-width="1.2"/>
       `;
     }
 

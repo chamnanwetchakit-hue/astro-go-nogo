@@ -423,7 +423,7 @@
       </div>
     </section>
 
-    <!-- 3. เข็มทิศ (แท็บใหม่) -->
+    <!-- 3. เข็มทิศ (ปรับหน้าปัดสะอาด ไม่มีตัว N ซ้อน) -->
     <section class="tab" id="tab-compass">
       <div class="container">
         <div class="card" style="text-align:center;">
@@ -436,17 +436,13 @@
             <button class="btn btn-sm btn-ghost" onclick="requestGPS()">ซิงก์ GPS</button>
           </div>
           <svg id="compassSvg" viewBox="0 0 260 260" style="width:100%; max-width:240px; height:auto; display:block; margin:10px auto;">
-            <circle cx="130" cy="130" r="114" fill="rgba(255,255,255,0.03)" stroke="rgba(155,195,255,0.25)" stroke-width="2"/>
-            <circle cx="130" cy="130" r="92" fill="none" stroke="rgba(255,255,255,0.12)" stroke-dasharray="4 6"/>
+            <circle cx="130" cy="130" r="114" fill="rgba(255,255,255,0.03)" stroke="rgba(155,195,255,0.28)" stroke-width="2"/>
+            <circle cx="130" cy="130" r="92" fill="none" stroke="rgba(255,255,255,0.14)" stroke-dasharray="4 6"/>
             <g id="compassDial" transform="rotate(0 130 130)">
               <text x="130" y="36" text-anchor="middle" fill="#f87171" font-size="24" font-weight="800">N</text>
               <text x="226" y="137" text-anchor="middle" fill="#9eb4d9" font-size="16" font-weight="700">E</text>
               <text x="130" y="234" text-anchor="middle" fill="#9eb4d9" font-size="16" font-weight="700">S</text>
               <text x="34" y="137" text-anchor="middle" fill="#9eb4d9" font-size="16" font-weight="700">W</text>
-              <text x="198" y="66" text-anchor="middle" fill="rgba(158,180,217,0.55)" font-size="11" font-weight="600">NE</text>
-              <text x="198" y="206" text-anchor="middle" fill="rgba(158,180,217,0.55)" font-size="11" font-weight="600">SE</text>
-              <text x="62" y="206" text-anchor="middle" fill="rgba(158,180,217,0.55)" font-size="11" font-weight="600">SW</text>
-              <text x="62" y="66" text-anchor="middle" fill="rgba(158,180,217,0.55)" font-size="11" font-weight="600">NW</text>
               <polygon points="130,48 121,130 139,130" fill="#ef4444"/>
               <polygon points="130,212 121,130 139,130" fill="#cbd5e1"/>
             </g>
@@ -649,7 +645,7 @@
       </div>
     </section>
 
-    <!-- 6. ปรากฏการณ์ (เข้าผ่านปุ่มลัดในหน้า ดาวปัจจุบัน) -->
+    <!-- 6. ปรากฏการณ์ -->
     <section class="tab" id="tab-events">
       <div class="container">
         <div class="card">
@@ -765,31 +761,31 @@
       return { age, ageFromFull, illum, label: `${short} เดือนอ้าย (1)`, short };
     }
 
+    // แก้ A: เอา mix-blend-mode:multiply ออก เพื่อให้ผิว moon.png แสดงสีจริงสวยคมชัด
     function drawRealisticMoon(age, isRedMode) {
-  const g = document.getElementById('moonLitGroup');
-  if (!g) return;
-  const synodic = 29.53058867;
-  const phase = (((age % synodic) + synodic) % synodic) / synodic;
-  const k = Math.cos(phase * Math.PI * 2);
-  const rx = Math.abs(k) * 42;
-  const isWaxing = phase < 0.5;
-  const filterCss = isRedMode
-    ? 'sepia(1) hue-rotate(-55deg) saturate(4.2) brightness(1.45) contrast(1.25)'
-    : 'brightness(1.85) contrast(1.25) saturate(1.1)';
+      const g = document.getElementById('moonLitGroup');
+      if (!g) return;
+      const synodic = 29.53058867;
+      const phase = (((age % synodic) + synodic) % synodic) / synodic;
+      const k = Math.cos(phase * Math.PI * 2);
+      const rx = Math.abs(k) * 42;
+      const isWaxing = phase < 0.5;
+      const filterCss = isRedMode
+        ? 'sepia(1) hue-rotate(-55deg) saturate(3.2) brightness(1.15) contrast(1.15)'
+        : 'brightness(1.22) contrast(1.12) saturate(1.08)';
 
-  let shadowPath = '';
-  if (phase > 0.03 && phase < 0.97) {
-    shadowPath = isWaxing
-      ? `<path d="M 50 8 A 42 42 0 0 0 50 92 A ${rx} 42 0 0 ${k > 0 ? 1 : 0} 50 8 Z" fill="rgba(4,9,20,0.62)"/>`
-      : `<path d="M 50 8 A 42 42 0 0 1 50 92 A ${rx} 42 0 0 ${k > 0 ? 0 : 1} 50 8 Z" fill="rgba(4,9,20,0.62)"/>`;
-  }
+      let shadowPath = '';
+      if (phase > 0.03 && phase < 0.97) {
+        shadowPath = isWaxing
+          ? `<path d="M 50 8 A 42 42 0 0 0 50 92 A ${rx} 42 0 0 ${k > 0 ? 1 : 0} 50 8 Z" fill="rgba(4,9,20,0.68)"/>`
+          : `<path d="M 50 8 A 42 42 0 0 1 50 92 A ${rx} 42 0 0 ${k > 0 ? 0 : 1} 50 8 Z" fill="rgba(4,9,20,0.68)"/>`;
+      }
 
-  g.innerHTML = `
-    <circle cx="50" cy="50" r="42" fill="#f8e7b8" />
-    <image href="moon.png" x="4" y="4" width="92" height="92" preserveAspectRatio="xMidYMid slice" style="filter:${filterCss}; mix-blend-mode:multiply;" />
-    ${shadowPath}
-  `;
-}
+      g.innerHTML = `
+        <image href="moon.png" x="6" y="6" width="88" height="88" preserveAspectRatio="xMidYMid slice" style="filter:${filterCss};"/>
+        ${shadowPath}
+      `;
+    }
 
     function toggleNightRed() {
       document.body.classList.toggle('night-red');
@@ -821,86 +817,94 @@
       drawRealisticMoon(lunar.age, document.body.classList.contains('night-red'));
     }
 
+    // แก้ C: เข็มทิศหมุนลื่นด้วย requestAnimationFrame + shortest-angle smoothing + แก้ข้อความลบซ้อน
     let compassActive = false;
-let smoothedHeading = null;
-let lastCompassSource = null;
+    let smoothedHeading = null;
+    let lastCompassSource = null;
+    let compassRaf = null;
+    let targetHeading = null;
 
-function enableCompass() {
-  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-    DeviceOrientationEvent.requestPermission().then((res) => {
-      if (res === 'granted') attachCompassListener();
-    }).catch(() => {});
-  } else {
-    attachCompassListener();
-  }
-}
+    function enableCompass() {
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission().then((res) => {
+          if (res === 'granted') attachCompassListener();
+        }).catch(() => {});
+      } else {
+        attachCompassListener();
+      }
+    }
 
-function attachCompassListener() {
-  if (compassActive) return;
-  compassActive = true;
-  smoothedHeading = null;
-  lastCompassSource = null;
-  if ('ondeviceorientationabsolute' in window) {
-    window.addEventListener('deviceorientationabsolute', handleOrientation, true);
-  } else {
-    window.addEventListener('deviceorientation', handleOrientation, true);
-  }
-  document.getElementById('compassStatus').textContent = 'กำลังอ่านทิศ';
-  document.getElementById('compassStatus').style.color = 'var(--ok)';
-}
+    function attachCompassListener() {
+      if (compassActive) return;
+      compassActive = true;
+      smoothedHeading = null;
+      lastCompassSource = null;
+      if ('ondeviceorientationabsolute' in window) {
+        window.addEventListener('deviceorientationabsolute', handleOrientation, true);
+      } else {
+        window.addEventListener('deviceorientation', handleOrientation, true);
+      }
+      document.getElementById('compassStatus').textContent = 'กำลังอ่านทิศ';
+      document.getElementById('compassStatus').style.color = 'var(--ok)';
+    }
 
-function shortestAngleDelta(fromDeg, toDeg) {
-  return ((toDeg - fromDeg + 540) % 360) - 180;
-}
+    function shortestAngleDelta(fromDeg, toDeg) {
+      return ((toDeg - fromDeg + 540) % 360) - 180;
+    }
 
-function handleOrientation(e) {
-  let rawHeading = null;
-  let source = 'relative';
+    function scheduleCompassRender() {
+      if (compassRaf !== null) return;
+      compassRaf = requestAnimationFrame(() => {
+        compassRaf = null;
+        if (targetHeading === null) return;
+        if (smoothedHeading === null) {
+          smoothedHeading = targetHeading;
+        } else {
+          const delta = shortestAngleDelta(smoothedHeading, targetHeading);
+          const step = Math.abs(delta) > 35 ? 0.35 : 0.14;
+          smoothedHeading = norm360(smoothedHeading + delta * step);
+        }
+        const h = Math.round(smoothedHeading);
+        const dial = document.getElementById('compassDial');
+        if (dial) dial.setAttribute('transform', `rotate(${-h} 130 130)`);
+        document.getElementById('compassHeading').textContent = `${h}°`;
 
-  if (typeof e.webkitCompassHeading === 'number' && !Number.isNaN(e.webkitCompassHeading)) {
-    rawHeading = e.webkitCompassHeading;
-    source = 'webkit';
-  } else if (e.absolute === true && typeof e.alpha === 'number' && !Number.isNaN(e.alpha)) {
-    rawHeading = (360 - e.alpha) % 360;
-    source = 'absolute';
-  } else if (typeof e.alpha === 'number' && !Number.isNaN(e.alpha)) {
-    rawHeading = (360 - e.alpha) % 360;
-    source = 'alpha';
-  }
-  if (rawHeading === null) return;
+        const guide = document.getElementById('compassGuide');
+        if (h <= 5 || h >= 355) {
+          guide.textContent = '🟢 ตรงทิศเหนือแล้ว (N ทับขีดเขียว)';
+          guide.style.color = 'var(--ok)';
+        } else if (h < 180) {
+          guide.textContent = `หมุนซ้ายอีก ~${h}° เพื่อวาง N ให้ตรง`;
+          guide.style.color = 'var(--muted)';
+        } else {
+          guide.textContent = `หมุนขวาอีก ~${360 - h}° เพื่อวาง N ให้ตรง`;
+          guide.style.color = 'var(--muted)';
+        }
+        if (Math.abs(shortestAngleDelta(smoothedHeading, targetHeading)) > 0.5) {
+          scheduleCompassRender();
+        }
+      });
+    }
 
-  if (lastCompassSource && lastCompassSource !== source && source === 'alpha') return;
-  lastCompassSource = source;
-
-  const target = norm360(rawHeading);
-  if (smoothedHeading === null) {
-    smoothedHeading = target;
-  } else {
-    const delta = shortestAngleDelta(smoothedHeading, target);
-    const alphaFilter = Math.abs(delta) > 35 ? 0.45 : 0.16;
-    smoothedHeading = norm360(smoothedHeading + delta * alphaFilter);
-  }
-
-  const h = Math.round(smoothedHeading);
-  const dial = document.getElementById('compassDial');
-  if (dial) {
-    dial.style.transformBox = 'view-box';
-    dial.style.transformOrigin = '130px 130px';
-    dial.setAttribute('transform', `rotate(${-h} 130 130)`);
-  }
-  document.getElementById('compassHeading').textContent = `${h}°`;
-
-  const diff = Math.min(h, 360 - h);
-  const guide = document.getElementById('compassGuide');
-  const calNote = (source === 'alpha') ? ' · (โหมดอ้างอิงสัมพัทธ์)' : '';
-  if (diff <= 5) {
-    guide.textContent = `🟢 ตรงทิศเหนือแล้ว (N ทับขีดเขียว)${calNote}`;
-    guide.style.color = 'var(--ok)';
-  } else {
-    guide.textContent = (h < 180 ? `หมุนซ้ายอีก ~${diff}° เพื่อวาง N ให้ตรง` : `หมุนขวาอีก ~${360 - h}° เพื่อวาง N ให้ตรง`) + calNote;
-    guide.style.color = 'var(--muted)';
-  }
-}
+    function handleOrientation(e) {
+      let rawHeading = null;
+      let source = 'relative';
+      if (typeof e.webkitCompassHeading === 'number' && !Number.isNaN(e.webkitCompassHeading)) {
+        rawHeading = e.webkitCompassHeading;
+        source = 'webkit';
+      } else if (e.absolute === true && typeof e.alpha === 'number' && !Number.isNaN(e.alpha)) {
+        rawHeading = (360 - e.alpha) % 360;
+        source = 'absolute';
+      } else if (typeof e.alpha === 'number' && !Number.isNaN(e.alpha)) {
+        rawHeading = (360 - e.alpha) % 360;
+        source = 'alpha';
+      }
+      if (rawHeading === null) return;
+      if (lastCompassSource && lastCompassSource !== source && source === 'alpha') return;
+      lastCompassSource = source;
+      targetHeading = norm360(rawHeading);
+      scheduleCompassRender();
+    }
 
     const SKY_CATALOG = {
       solar: [

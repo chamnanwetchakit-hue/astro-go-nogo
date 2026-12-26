@@ -35,7 +35,7 @@
       --warn: #ff9f43;
       --bad: #ff2e2e;
     }
-    * { box-sizing: border-box; font-family: 'Noto Sans Thai', system-ui, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; font-family: 'Noto Sans Thai', system-ui, sans-serif; }
     body {
       margin: 0;
       background: radial-gradient(circle at top, #0d1d3b 0%, var(--bg) 70%);
@@ -167,13 +167,14 @@
 
     .moon-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .moon-photo-frame {
-      width: 68px; height: 68px; border-radius: 14px; flex-shrink: 0;
-      background: radial-gradient(circle at 30% 25%, #172540, #050912);
-      border: 1px solid rgba(255,255,255,0.14);
+      width: 72px; height: 72px; border-radius: 16px; flex-shrink: 0;
+      background: radial-gradient(circle at 30% 25%, #15223b, #050912);
+      border: 1px solid rgba(155, 195, 255, 0.22);
       display: flex; align-items: center; justify-content: center;
-      overflow: hidden; box-shadow: inset 0 0 12px rgba(0,0,0,0.75);
+      overflow: hidden; box-shadow: inset 0 0 14px rgba(0,0,0,0.8);
+      position: relative;
     }
-    #moonPhaseSvg { width: 64px; height: 64px; display: block; }
+    #moonPhaseSvg { width: 68px; height: 68px; display: block; }
     .moon-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
     .moon-box { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 10px; text-align: center; }
     .moon-box .lbl { font-size: 11px; color: var(--muted); }
@@ -344,15 +345,15 @@
               <div class="stat-note" id="moonVisualNote">ลักษณะตามข้างขึ้น-ข้างแรมของวันนี้</div>
             </div>
             <div class="moon-photo-frame" title="ลักษณะดวงจันทร์ตามข้างขึ้น-ข้างแรม">
-              <svg id="moonPhaseSvg" viewBox="0 0 100 100" width="64" height="64" aria-label="Moon phase">
+              <svg id="moonPhaseSvg" viewBox="0 0 100 100" width="68" height="68" aria-label="Moon phase">
                 <defs>
                   <clipPath id="moonClip">
                     <circle cx="50" cy="50" r="42" />
                   </clipPath>
                 </defs>
-                <circle cx="50" cy="50" r="42" fill="#182235" stroke="rgba(255,255,255,0.18)" stroke-width="2" />
+                <circle cx="50" cy="50" r="42" fill="#0c1424" stroke="rgba(255,255,255,0.15)" stroke-width="2" />
                 <g id="moonLitGroup" clip-path="url(#moonClip)"></g>
-                <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
+                <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(155,195,255,0.25)" stroke-width="1.5" />
               </svg>
             </div>
           </div>
@@ -422,7 +423,47 @@
       </div>
     </section>
 
-    <!-- 3. เรดาร์ & จุดดู -->
+    <!-- 3. เข็มทิศ (แท็บใหม่) -->
+    <section class="tab" id="tab-compass">
+      <div class="container">
+        <div class="card" style="text-align:center;">
+          <div class="card-title">
+            <span>🧭 เข็มทิศหาทิศเหนือ (ดูดาว / หาเป้าหมาย)</span>
+            <span id="compassStatus" style="color:var(--warn);">รอเปิดเซนเซอร์</span>
+          </div>
+          <div style="display:flex; justify-content:center; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="enableCompass()">เปิดเข็มทิศ</button>
+            <button class="btn btn-sm btn-ghost" onclick="requestGPS()">ซิงก์ GPS</button>
+          </div>
+          <svg id="compassSvg" viewBox="0 0 260 260" style="width:100%; max-width:240px; height:auto; display:block; margin:10px auto;">
+            <circle cx="130" cy="130" r="114" fill="rgba(255,255,255,0.03)" stroke="rgba(155,195,255,0.25)" stroke-width="2"/>
+            <circle cx="130" cy="130" r="92" fill="none" stroke="rgba(255,255,255,0.12)" stroke-dasharray="4 6"/>
+            <g id="compassDial" transform="rotate(0 130 130)">
+              <text x="130" y="36" text-anchor="middle" fill="#f87171" font-size="24" font-weight="800">N</text>
+              <text x="226" y="137" text-anchor="middle" fill="#9eb4d9" font-size="16" font-weight="700">E</text>
+              <text x="130" y="234" text-anchor="middle" fill="#9eb4d9" font-size="16" font-weight="700">S</text>
+              <text x="34" y="137" text-anchor="middle" fill="#9eb4d9" font-size="16" font-weight="700">W</text>
+              <text x="198" y="66" text-anchor="middle" fill="rgba(158,180,217,0.55)" font-size="11" font-weight="600">NE</text>
+              <text x="198" y="206" text-anchor="middle" fill="rgba(158,180,217,0.55)" font-size="11" font-weight="600">SE</text>
+              <text x="62" y="206" text-anchor="middle" fill="rgba(158,180,217,0.55)" font-size="11" font-weight="600">SW</text>
+              <text x="62" y="66" text-anchor="middle" fill="rgba(158,180,217,0.55)" font-size="11" font-weight="600">NW</text>
+              <polygon points="130,48 121,130 139,130" fill="#ef4444"/>
+              <polygon points="130,212 121,130 139,130" fill="#cbd5e1"/>
+            </g>
+            <line x1="130" y1="5" x2="130" y2="22" stroke="#34d399" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="130" cy="130" r="7" fill="#071124" stroke="#fff" stroke-width="2"/>
+          </svg>
+          <div style="font-size:32px; font-weight:800; margin-top:8px;" id="compassHeading">--°</div>
+          <div class="stat-note" id="compassGuide">หมุนเครื่องจนตัว N ตรงกับขีดเขียวด้านบน</div>
+          <div style="margin-top:12px; font-size:11.5px; color:var(--muted); line-height:1.5;">
+            - หากเข็มไม่ขยับ ให้กด "เปิดเข็มทิศ" และขยับเครื่องเป็นเลข 8 ในอากาศ<br>
+            - อ้างอิงจากเซนเซอร์แม่เหล็กภายในเครื่อง
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. เรดาร์ & จุดดู -->
     <section class="tab" id="tab-radar">
       <div class="container">
         <div class="card">
@@ -501,11 +542,17 @@
       </div>
     </section>
 
-    <!-- 4. ดาวปัจจุบัน -->
+    <!-- 5. ดาวปัจจุบัน -->
     <section class="tab" id="tab-sky">
       <div class="container">
         <div class="card">
-          <div class="card-title"><span>🔭 เช็กตำแหน่งดาว & เวลาถ่ายของคืนนี้</span><span id="skyLocTag" style="color:var(--accent);">พะวง, สงขลา</span></div>
+          <div class="card-title">
+            <span>🔭 เช็กตำแหน่งดาว & เวลาถ่ายของคืนนี้</span>
+            <div class="card-title-actions">
+              <span id="skyLocTag" style="color:var(--accent);">พะวง, สงขลา</span>
+              <button class="btn btn-sm btn-ghost" onclick="openEventsTab()">🌠 ปฏิทิน</button>
+            </div>
+          </div>
 
           <div class="grid2" style="margin-bottom:10px;">
             <div>
@@ -602,11 +649,17 @@
       </div>
     </section>
 
-    <!-- 5. ปรากฏการณ์ -->
+    <!-- 6. ปรากฏการณ์ (เข้าผ่านปุ่มลัดในหน้า ดาวปัจจุบัน) -->
     <section class="tab" id="tab-events">
       <div class="container">
         <div class="card">
-          <div class="card-title"><span>ปฏิทินปรากฏการณ์ทางดาราศาสตร์</span><span id="eventCount" style="color:var(--accent);">0 รายการ</span></div>
+          <div class="card-title">
+            <span>ปฏิทินปรากฏการณ์ทางดาราศาสตร์</span>
+            <div class="card-title-actions">
+              <span id="eventCount" style="color:var(--accent);">0 รายการ</span>
+              <button class="btn btn-sm btn-ghost" onclick="switchTab('sky', document.querySelectorAll('.nav button')[4])">กลับ</button>
+            </div>
+          </div>
           <div class="grid2" style="margin-bottom:10px;">
             <div><div class="stat-label">เลือกปี (พ.ศ. ปัจจุบัน / +1)</div><select id="eventYear" onchange="renderEvents()"></select></div>
             <div>
@@ -629,9 +682,9 @@
     <nav class="nav">
       <button class="active" onclick="switchTab('home', this)"><span class="ico">🌙</span><span>หน้าแรก</span></button>
       <button onclick="switchTab('weather', this)"><span class="ico">☁️</span><span>อากาศ</span></button>
+      <button onclick="switchTab('compass', this)"><span class="ico">🧭</span><span>เข็มทิศ</span></button>
       <button onclick="switchTab('radar', this)"><span class="ico">🛰️</span><span>เรดาร์</span></button>
       <button onclick="switchTab('sky', this)"><span class="ico">🔭</span><span>ดาวปัจจุบัน</span></button>
-      <button onclick="switchTab('events', this)"><span class="ico">🌠</span><span>ปรากฏการณ์</span></button>
     </nav>
   </div>
 
@@ -691,47 +744,56 @@
       if (el) el.textContent = `🟢 เวลาปัจจุบัน ${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())} น.`;
     }
 
+    function getThaiLunarInfo(dateObj) {
+      const synodic = 29.53058867;
+      const refFullMoon = new Date('2026-12-24T11:00:00Z');
+      const diffDays = (dateObj.getTime() - refFullMoon.getTime()) / 86400000;
+      const ageFromFull = ((diffDays % synodic) + synodic) % synodic;
+      const age = (ageFromFull + synodic / 2) % synodic;
+      const illum = Math.round(((1 + Math.cos((2 * Math.PI * ageFromFull) / synodic)) / 2) * 100);
+
+      let short;
+      if (ageFromFull < 0.75) {
+        short = 'ขึ้น 15 ค่ำ';
+      } else if (ageFromFull < 14.75) {
+        const k = Math.max(1, Math.min(14, Math.round(ageFromFull)));
+        short = `แรม ${k} ค่ำ`;
+      } else {
+        const k = Math.max(1, Math.min(14, Math.round(ageFromFull - 14.5)));
+        short = `ขึ้น ${k} ค่ำ`;
+      }
+      return { age, ageFromFull, illum, label: `${short} เดือนอ้าย (1)`, short };
+    }
+
     function drawRealisticMoon(age, isRedMode) {
       const g = document.getElementById('moonLitGroup');
       if (!g) return;
       const synodic = 29.53058867;
       const phase = (((age % synodic) + synodic) % synodic) / synodic;
-      const illum = (1 - Math.cos(phase * Math.PI * 2)) / 2;
-      const litColor = isRedMode ? '#ff6b6b' : '#f8fafc';
-      const darkColor = isRedMode ? '#2a0608' : '#111b2e';
-      const craterColor = isRedMode ? '#b91c1c' : '#cbd5e1';
+      const k = Math.cos(phase * Math.PI * 2);
+      const rx = Math.abs(k) * 42;
+      const isWaxing = phase < 0.5;
+      const filterCss = isRedMode
+        ? 'sepia(1) hue-rotate(-55deg) saturate(4) brightness(0.65)'
+        : 'brightness(1.02) contrast(1.08)';
 
-      let svg = `<rect x="0" y="0" width="100" height="100" fill="${darkColor}" />`;
-      if (illum > 0.02) {
-        const isWaxing = phase < 0.5;
-        const k = Math.cos(phase * Math.PI * 2);
-        const rx = Math.abs(k) * 42;
-        if (illum >= 0.98) svg += `<circle cx="50" cy="50" r="42" fill="${litColor}" />`;
-        else if (isWaxing) svg += `<path d="M 50 8 A 42 42 0 0 1 50 92 A ${rx} 42 0 0 ${k > 0 ? 0 : 1} 50 8 Z" fill="${litColor}" />`;
-        else svg += `<path d="M 50 8 A 42 42 0 0 0 50 92 A ${rx} 42 0 0 ${k > 0 ? 1 : 0} 50 8 Z" fill="${litColor}" />`;
-        svg += `<g fill="${craterColor}" opacity="${isRedMode ? '0.35' : '0.45'}"><circle cx="34" cy="34" r="7" /><circle cx="62" cy="29" r="5" /><circle cx="57" cy="58" r="9" /><circle cx="36" cy="64" r="5.5" /><circle cx="71" cy="48" r="4" /></g>`;
+      let shadowPath = '';
+      if (phase > 0.03 && phase < 0.97) {
+        shadowPath = isWaxing
+          ? `<path d="M 50 8 A 42 42 0 0 0 50 92 A ${rx} 42 0 0 ${k > 0 ? 1 : 0} 50 8 Z" fill="rgba(5,10,22,0.82)"/>`
+          : `<path d="M 50 8 A 42 42 0 0 1 50 92 A ${rx} 42 0 0 ${k > 0 ? 0 : 1} 50 8 Z" fill="rgba(5,10,22,0.82)"/>`;
       }
-      g.innerHTML = svg;
+
+      g.innerHTML = `
+        <image href="moon.png" x="8" y="8" width="84" height="84" preserveAspectRatio="xMidYMid slice" style="filter:${filterCss};"/>
+        ${shadowPath}
+      `;
     }
 
     function toggleNightRed() {
       document.body.classList.toggle('night-red');
       drawRealisticMoon(lastMoonAge, document.body.classList.contains('night-red'));
       if (rainFrames.length) renderRainFrame(rainFrameIdx);
-    }
-
-    function getThaiLunarInfo(dateObj) {
-      const synodic = 29.53058867;
-      const refNewMoon = new Date('2026-12-09T00:00:00Z');
-      const diffDays = (dateObj.getTime() - refNewMoon.getTime()) / 86400000;
-      const age = ((diffDays % synodic) + synodic) % synodic;
-      const illum = Math.round(((1 - Math.cos((2 * Math.PI * age) / synodic)) / 2) * 100);
-      const lunarDayIndex = Math.floor(age);
-      const phaseStr = lunarDayIndex < 15 ? `ขึ้น ${lunarDayIndex + 1} ค่ำ` : `แรม ${lunarDayIndex - 14} ค่ำ`;
-      const monthsSinceRef = Math.floor(diffDays / synodic);
-      const thaiMonthNum = ((1 + monthsSinceRef - 1) % 12 + 12) % 12 + 1;
-      const thaiMonthLabel = thaiMonthNum === 1 ? 'เดือนอ้าย (1)' : thaiMonthNum === 2 ? 'เดือนยี่ (2)' : `เดือน ${thaiMonthNum}`;
-      return { age, illum, label: `${phaseStr} ${thaiMonthLabel}`, short: phaseStr };
     }
 
     function estimateMoonRiseSet(dateObj, lat, lon, moonAge) {
@@ -752,10 +814,48 @@
       document.getElementById('moonPhaseText').textContent = `สว่าง ${lunar.illum}% · ${lunar.short}`;
       document.getElementById('moonIllumBadge').textContent = `สว่าง ${lunar.illum}%`;
       document.getElementById('thaiLunarText').textContent = lunar.label;
-      document.getElementById('moonVisualNote').textContent = lunar.age < 15 ? 'สว่างค่อยๆ เพิ่มจากด้านขวา' : 'สว่างค่อยๆ ลดลง เหลือด้านซ้าย';
+      document.getElementById('moonVisualNote').textContent = lunar.ageFromFull < 15 ? 'สว่างค่อยๆ ลดลง เหลือด้านซ้าย' : 'สว่างค่อยๆ เพิ่มจากด้านขวา';
       document.getElementById('moonriseVal').textContent = rs.rise + ' น.';
       document.getElementById('moonsetVal').textContent = rs.set + ' น.';
       drawRealisticMoon(lunar.age, document.body.classList.contains('night-red'));
+    }
+
+    let compassActive = false;
+    function enableCompass() {
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission().then((res) => {
+          if (res === 'granted') attachCompassListener();
+        }).catch(() => {});
+      } else {
+        attachCompassListener();
+      }
+    }
+    function attachCompassListener() {
+      if (compassActive) return;
+      compassActive = true;
+      window.addEventListener('deviceorientationabsolute', handleOrientation, true);
+      window.addEventListener('deviceorientation', handleOrientation, true);
+      document.getElementById('compassStatus').textContent = 'กำลังอ่านทิศ';
+      document.getElementById('compassStatus').style.color = 'var(--ok)';
+    }
+    function handleOrientation(e) {
+      let heading = null;
+      if (typeof e.webkitCompassHeading === 'number') heading = e.webkitCompassHeading;
+      else if (typeof e.alpha === 'number') heading = (360 - e.alpha) % 360;
+      if (heading === null || Number.isNaN(heading)) return;
+
+      const h = Math.round(heading);
+      document.getElementById('compassDial').setAttribute('transform', `rotate(${-h} 130 130)`);
+      document.getElementById('compassHeading').textContent = `${h}°`;
+      const diff = Math.min(h, 360 - h);
+      const guide = document.getElementById('compassGuide');
+      if (diff <= 5) {
+        guide.textContent = '🟢 ตรงทิศเหนือแล้ว (N ทับขีดเขียว)';
+        guide.style.color = 'var(--ok)';
+      } else {
+        guide.textContent = h < 180 ? `หมุนซ้ายอีก ~${diff}° เพื่อวาง N ให้ตรง` : `หมุนขวาอีก ~${360 - h}° เพื่อวาง N ให้ตรง`;
+        guide.style.color = 'var(--muted)';
+      }
     }
 
     const SKY_CATALOG = {
@@ -1035,7 +1135,6 @@
       loadAll(true);
     }
 
-    // --- RainViewer Canvas ---
     let rainFrames = [], rainHost = 'https://tilecache.rainviewer.com', rainFrameIdx = 0, rainTimer = null;
     function latLonToTile(lat, lon, z) { const n = 2 ** z, x = Math.floor(((lon + 180) / 360) * n), r = lat * Math.PI / 180; return { x, y: Math.floor(((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n) }; }
     function loadImageSafe(src) { return new Promise((resolve) => { const img = new Image(); img.crossOrigin = 'anonymous'; img.onload = () => resolve(img); img.onerror = () => resolve(null); img.src = src; }); }
@@ -1070,7 +1169,6 @@
     }
     function toggleRainLoop() { const btn = document.getElementById('rainPlayBtn'); if (rainTimer) { clearInterval(rainTimer); rainTimer = null; btn.textContent = '▶️ เล่นย้อนหลัง'; return; } btn.textContent = '⏸️ หยุด'; rainTimer = setInterval(() => { if (!rainFrames.length) return; rainFrameIdx = (rainFrameIdx + 1) % rainFrames.length; renderRainFrame(rainFrameIdx); }, 750); }
 
-    // --- Events ---
     function getRollingYearsBE() { const currentBE = new Date().getFullYear() + 543; return [currentBE, currentBE + 1]; }
     function buildEventsByYear() {
       const [y0, y1] = getRollingYearsBE();
@@ -1113,10 +1211,16 @@
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
       document.getElementById('tab-' + id).classList.add('active');
       document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
-      el.classList.add('active');
+      if (el) el.classList.add('active');
       if (id === 'home') drawRealisticMoon(lastMoonAge, document.body.classList.contains('night-red'));
       if (id === 'radar' && rainFrames.length) renderRainFrame(rainFrameIdx);
       if (id === 'sky') renderSkyTarget();
+    }
+
+    function openEventsTab() {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-events').classList.add('active');
+      renderEvents();
     }
 
     function requestGPS() {

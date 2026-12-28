@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23071124'/%3E%3Ccircle cx='50' cy='50' r='28' fill='%23fbbf24'/%3E%3Ccircle cx='62' cy='40' r='24' fill='%23071124'/%3E%3Ccircle cx='30' cy='28' r='2.5' fill='%23fff'/%3E%3Ccircle cx='76' cy='68' r='2' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
-  <title>Astro Go/No-Go</title>
+  <title>Astro Go/No-Go v1.0.0.0</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -57,12 +57,12 @@
     .gps-banner {
       background: rgba(251, 191, 36, 0.14);
       border-bottom: 1px solid rgba(251, 191, 36, 0.35);
-      padding: 9px 14px;
+      padding: 9px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
+      gap: 6px;
+      font-size: 11.5px;
       backdrop-filter: blur(10px);
     }
     .gps-banner.connected {
@@ -72,6 +72,35 @@
     .gps-banner.searching {
       background: rgba(245, 158, 11, 0.22);
       border-bottom-color: rgba(251, 191, 36, 0.55);
+    }
+    .gps-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+    .gps-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ver-badge {
+      background: rgba(96, 165, 250, 0.16);
+      border: 1px solid rgba(147, 197, 253, 0.42);
+      color: #bfdbfe;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    body.night-red .ver-badge {
+      background: rgba(185, 28, 28, 0.35);
+      border-color: rgba(255, 107, 107, 0.65);
+      color: #ffb3b3;
     }
     .btn {
       background: linear-gradient(135deg, #60a5fa, #3b82f6);
@@ -284,12 +313,45 @@
 
     select, input[type="text"] { width: 100%; background: rgba(0,0,0,0.32); color: var(--text); border: 1px solid var(--card-border); border-radius: 12px; padding: 9px 10px; font-size: 13px; margin-top: 4px; }
     .filter-reset { margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 16, 0.78);
+      backdrop-filter: blur(6px);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--app-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+    }
+    .changelog-item {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
   <div class="app-shell">
     <div class="gps-banner" id="gpsBanner">
-      <span id="gpsMsg"><span id="gpsDot">🔴</span> GPS ยังไม่ได้เปิด — พะวง, สงขลา</span>
+      <div class="gps-left">
+        <span class="gps-text" id="gpsMsg"><span id="gpsDot">🔴</span> GPS ยังไม่ได้เปิด — พะวง, สงขลา</span>
+        <button class="ver-badge" id="versionBadge" onclick="openVersionModal()" title="ดูหลักการเวอร์ชันและบันทึกการอัปเดต">v1.0.0.0</button>
+      </div>
       <div style="display:flex; gap:6px; flex-shrink:0;">
         <button class="btn btn-sm btn-ghost" onclick="toggleNightRed()" title="โหมดถนอมสายตา">👁️</button>
         <button class="btn btn-sm" id="gpsBtn" onclick="requestGPS()">เปิด GPS</button>
@@ -702,7 +764,27 @@
     </nav>
   </div>
 
+  <!-- Modal ประวัติเวอร์ชัน -->
+  <div class="modal-backdrop" id="versionModal" onclick="if(event.target===this) closeVersionModal()">
+    <div class="modal-card">
+      <div class="card-title" style="margin-bottom:6px;">
+        <span>🏷️ ข้อมูลเวอร์ชันปัจจุบัน: <strong style="color:var(--accent);">v1.0.0.0</strong></span>
+        <button class="btn btn-sm btn-ghost" onclick="closeVersionModal()">ปิด</button>
+      </div>
+      <div class="stat-note" style="line-height:1.55;">
+        <strong>หลักการรันเลข (4 หลัก):</strong> <code>Major.Minor.Patch.Build</code><br>
+        • ปรับเล็กน้อย: เพิ่มหลักขวาสุด → ครบ 10 ทดขึ้นหลักถัดไปแล้วรีเซ็ตหลักขวาเป็น 0<br>
+        • ปรับใหญ่ / เพิ่มแท็บหรือมุมมองใหม่: เพิ่มหลักซ้ายสุด (Major)
+      </div>
+      <div class="changelog-item">
+        <strong>v1.0.0.0 (ปัจจุบัน)</strong>
+        <div class="stat-note">เพิ่มป้าย Version บนแถบด้านบน, ปรับเงา Terminator ดวงจันทร์ให้ตรงกับข้างขึ้น-แรมจริงบน <code>moon.png</code>, ซ่อนปฏิทินในเมนูดาวปัจจุบัน และเพิ่ม Dropdown วางแผน 7 วัน + ปุ่มเคลียร์</div>
+      </div>
+    </div>
+  </div>
+
   <script>
+    const APP_VERSION = '1.0.0.0';
     let state = { lat: 7.14, lon: 100.59, name: 'พะวง, สงขลา' };
     let lastMoonAge = 0;
     let lastWeatherFetch = 0;
@@ -711,6 +793,9 @@
     const CLOUD_THRESHOLDS = { low: [15, 35], mid: [25, 50], high: [35, 65] };
     const THAI_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
     const THAI_DAYS = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+
+    function openVersionModal() { document.getElementById('versionModal').classList.add('open'); }
+    function closeVersionModal() { document.getElementById('versionModal').classList.remove('open'); }
 
     function setGpsBannerStatus(mode, text, btnText) {
       const banner = document.getElementById('gpsBanner');
@@ -811,28 +896,37 @@
       return { age, ageFromFull, illum, label: `${short} เดือนอ้าย (1)`, short };
     }
 
+    // สร้างเงาดวงจันทร์ตามเรขาคณิต Terminator จริง (สอดคล้องกับ % สว่างและข้างขึ้น-แรม)
+    function buildTerminatorShadowPath(phase, illumRatio) {
+      if (illumRatio >= 0.985) return '';
+      if (illumRatio <= 0.015) return '<circle cx="50" cy="50" r="44" fill="rgba(2,5,12,0.92)"/>';
+
+      const cx = 50, cy = 50, r = 44;
+      const isWaxing = phase < 0.5;
+      const cosA = Math.cos(phase * Math.PI * 2); // +1 = เต็มดวง, 0 = ครึ่งดวง, -1 = ดับ
+      const termRx = Math.max(0.5, Math.abs(cosA) * r);
+      const sweepTerm = cosA >= 0 ? 0 : 1;
+
+      if (isWaxing) {
+        // ข้างขึ้น: สว่างฝั่งขวา -> เงาอยู่ฝั่งซ้าย
+        return `<path d="M ${cx} ${cy - r} A ${r} ${r} 0 0 0 ${cx} ${cy + r} A ${termRx} ${r} 0 0 ${sweepTerm} ${cx} ${cy - r} Z" fill="rgba(2,5,12,0.88)"/>`;
+      } else {
+        // ข้างแรม: สว่างฝั่งซ้าย -> เงาอยู่ฝั่งขวา
+        return `<path d="M ${cx} ${cy - r} A ${r} ${r} 0 0 1 ${cx} ${cy + r} A ${termRx} ${r} 0 0 ${sweepTerm === 0 ? 1 : 0} ${cx} ${cy - r} Z" fill="rgba(2,5,12,0.88)"/>`;
+      }
+    }
+
     function drawRealisticMoon(age, isRedMode) {
       const g = document.getElementById('moonLitGroup');
       if (!g) return;
       const synodic = 29.53058867;
       const phase = (((age % synodic) + synodic) % synodic) / synodic;
       const illumRatio = (1 - Math.cos(phase * Math.PI * 2)) / 2;
-      const isWaxing = phase < 0.5;
       const filterCss = isRedMode
         ? 'sepia(1) hue-rotate(-55deg) saturate(3.2) brightness(1.1) contrast(1.15)'
         : 'brightness(1.12) contrast(1.08)';
 
-      let shadowOverlay = '';
-      if (illumRatio < 0.985) {
-        const darkFraction = 1 - illumRatio;
-        const rx = Math.max(4, Math.min(44, darkFraction * 56));
-        if (isWaxing) {
-          shadowOverlay = `<path d="M 50 6 A 44 44 0 0 0 50 94 A ${rx} 44 0 0 1 50 6 Z" fill="rgba(2,5,12,0.82)"/>`;
-        } else {
-          shadowOverlay = `<path d="M 50 6 A 44 44 0 0 1 50 94 A ${rx} 44 0 0 0 50 6 Z" fill="rgba(2,5,12,0.82)"/>`;
-        }
-      }
-
+      const shadowOverlay = buildTerminatorShadowPath(phase, illumRatio);
       const bust = `?v=${Math.floor(Date.now() / 60000)}`;
       g.innerHTML = `
         <image href="moon.png${bust}" x="2" y="2" width="96" height="96" preserveAspectRatio="xMidYMid slice" style="filter:${filterCss};"/>

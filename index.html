@@ -643,7 +643,7 @@
               <div class="stat-label">1. เลือกหมวดหมู่</div>
               <select id="skyCategorySelect" onchange="onSkyCategoryChange()">
                 <option value="milkyway">ทางช้างเผือก (Milky Way)</option>
-                <option value="solar">ระบบสุริยะ (ดาวเคราะห์/ดวงจันทร์/พลูโต)</option>
+                <option value="solar">ระบบสุริยะ</option>
                 <option value="galaxy">กาแล็กซี</option>
                 <option value="nebula">เนบิวลา</option>
                 <option value="cluster">กระจุกดาว</option>
@@ -1083,14 +1083,24 @@
         { id: 'm33', name: 'M33 กาแล็กซีไตรแองกูลัม', type: 'radec', raHours: 1.564, decDeg: 30.66, constellation: 'สามเหลี่ยม', mag: '+5.7', dist: '~2.7 ล้านปีแสง', tip: 'ต้องฟ้ามืดและเมฆชั้นสูงน้อย', simbad: 'M+33' },
         { id: 'm51', name: 'M51 กาแล็กซีน้ำวน', type: 'radec', raHours: 13.498, decDeg: 47.20, constellation: 'สุนัขล่าเนื้อ', mag: '+8.4', dist: '~23 ล้านปีแสง', tip: 'ควรรอให้มุมเงยสูง', simbad: 'M+51' },
         { id: 'm81', name: 'M81 กาแล็กซีของโบเดอ', type: 'radec', raHours: 9.926, decDeg: 69.07, constellation: 'หมีใหญ่', mag: '+6.9', dist: '~12 ล้านปีแสง', tip: 'มักถ่ายคู่กับ M82 ในเฟรมเดียว', simbad: 'M+81' },
-        { id: 'm104', name: 'M104 กาแล็กซีหมวกปีกกว้าง', type: 'radec', raHours: 12.666, decDeg: -11.62, constellation: 'หญิงสาว', mag: '+8.0', dist: '~29 ล้านปีแสง', tip: 'แนวฝุ่นคาดกลางชัดเจน', simbad: 'M+104' }
+        { id: 'm82', name: 'M82 กาแล็กซีซิการ์', type: 'radec', raHours: 9.931, decDeg: 69.68, constellation: 'หมีใหญ่', mag: '+8.4', dist: '~12 ล้านปีแสง', tip: 'เด่นเรื่องแกนสว่างและโครงสร้าง Starburst', simbad: 'M+82' },
+        { id: 'm104', name: 'M104 กาแล็กซีหมวกปีกกว้าง', type: 'radec', raHours: 12.666, decDeg: -11.62, constellation: 'หญิงสาว', mag: '+8.0', dist: '~29 ล้านปีแสง', tip: 'แนวฝุ่นคาดกลางชัดเจน', simbad: 'M+104' },
+        { id: 'm63', name: 'M63 กาแล็กซีทานตะวัน', type: 'radec', raHours: 13.264, decDeg: 42.03, constellation: 'สุนัขล่าเนื้อ', mag: '+8.6', dist: '~27 ล้านปีแสง', tip: 'แขนกังหันละเอียด เหมาะกับถ่ายซ้อนหลายเฟรม', simbad: 'M+63' },
+        { id: 'm64', name: 'M64 กาแล็กซีตาดำ', type: 'radec', raHours: 12.945, decDeg: 21.68, constellation: 'ผมเบเรนิซิส', mag: '+8.5', dist: '~17 ล้านปีแสง', tip: 'แถบฝุ่นมืดรอบแกนเด่นชัด', simbad: 'M+64' },
+        { id: 'm101', name: 'M101 กาแล็กซีกังหันลม', type: 'radec', raHours: 14.053, decDeg: 54.35, constellation: 'หมีใหญ่', mag: '+7.9', dist: '~21 ล้านปีแสง', tip: 'ความสว่างพื้นผิวค่อนข้างต่ำ ต้องฟ้าใสจริง', simbad: 'M+101' },
+        { id: 'ngc253', name: 'NGC 253 กาแล็กซีประติมากร', type: 'radec', raHours: 0.793, decDeg: -25.29, constellation: 'ช่างแกะสลัก', mag: '+7.2', dist: '~11.4 ล้านปีแสง', tip: 'เป้าหมายเด่นทางใต้ เหมาะกับท้องฟ้าภาคใต้', simbad: 'NGC+253' }
       ],
       nebula: [
         { id: 'm42', name: 'M42 เนบิวลานายพราน (Orion)', type: 'radec', raHours: 5.588, decDeg: -5.39, constellation: 'นายพราน', mag: '+4.0', dist: '~1,344 ปีแสง', tip: 'ถ่าย HDR แยกแกนสว่างกับปีกจาง', simbad: 'M+42' },
         { id: 'ngc7000', name: 'NGC 7000 เนบิวลาอเมริกาเหนือ', type: 'radec', raHours: 20.97, decDeg: 44.33, constellation: 'หงส์', mag: '+4.0', dist: '~2,600 ปีแสง', tip: 'พื้นที่กว้าง เหมาะกับฟิลเตอร์/มุมกว้าง', simbad: 'NGC+7000' },
         { id: 'm8', name: 'M8 เนบิวลารากัวร์ (Lagoon)', type: 'radec', raHours: 18.06, decDeg: -24.38, constellation: 'คนยิงธนู', mag: '+6.0', dist: '~4,100 ปีแสง', tip: 'ตรวจขอบฟ้าทางใต้ให้โล่ง', simbad: 'M+8' },
         { id: 'm16', name: 'M16 เนบิวลาอินทรี', type: 'radec', raHours: 18.313, decDeg: -13.78, constellation: 'งู', mag: '+6.0', dist: '~7,000 ปีแสง', tip: 'เด่นในย่าน H-alpha', simbad: 'M+16' },
-        { id: 'm27', name: 'M27 เนบิวลาดัมเบลล์', type: 'radec', raHours: 19.993, decDeg: 22.72, constellation: 'สุนัขจิ้งจอก', mag: '+7.5', dist: '~1,360 ปีแสง', tip: 'เนบิวลาดาวเคราะห์ขนาดใหญ่', simbad: 'M+27' }
+        { id: 'm27', name: 'M27 เนบิวลาดัมเบลล์', type: 'radec', raHours: 19.993, decDeg: 22.72, constellation: 'สุนัขจิ้งจอก', mag: '+7.5', dist: '~1,360 ปีแสง', tip: 'เนบิวลาดาวเคราะห์ขนาดใหญ่', simbad: 'M+27' },
+        { id: 'b33', name: 'IC 434 / B33 เนบิวลาหัวม้า', type: 'radec', raHours: 5.683, decDeg: -2.45, constellation: 'นายพราน', mag: 'แถบมืด/H-alpha', dist: '~1,500 ปีแสง', tip: 'ถ่ายคู่กับ Alnitak และ NGC 2024', simbad: 'IC+434' },
+        { id: 'm20', name: 'M20 เนบิวลาไตรฟิด (Trifid)', type: 'radec', raHours: 18.04, decDeg: -23.03, constellation: 'คนยิงธนู', mag: '+6.3', dist: '~5,200 ปีแสง', tip: 'ตัดสีแดง–น้ำเงินสวยมากใกล้ M8', simbad: 'M+20' },
+        { id: 'm17', name: 'M17 เนบิวลาหงส์ (Omega)', type: 'radec', raHours: 18.347, decDeg: -16.17, constellation: 'คนยิงธนู', mag: '+6.0', dist: '~5,500 ปีแสง', tip: 'สัญญาณสว่าง ชัดแม้ในเมืองพอสมควร', simbad: 'M+17' },
+        { id: 'ngc2244', name: 'NGC 2244 เนบิวลาดอกกุหลาบ', type: 'radec', raHours: 6.533, decDeg: 4.95, constellation: 'ยูนิคอร์น', mag: '+4.8', dist: '~5,200 ปีแสง', tip: 'เหมาะกับเลนส์กลาง–กว้างและฟิลเตอร์แคบ', simbad: 'NGC+2244' },
+        { id: 'm78', name: 'M78 เนบิวลาสะท้อนแสง', type: 'radec', raHours: 5.779, decDeg: 0.08, constellation: 'นายพราน', mag: '+8.3', dist: '~1,350 ปีแสง', tip: 'โทนฟ้านวลอยู่เหนือเข็มขัดนายพราน', simbad: 'M+78' }
       ],
       cluster: [
         { id: 'm45', name: 'M45 กระจุกดาวลูกไก่ (Pleiades)', type: 'radec', raHours: 3.79, decDeg: 24.12, constellation: 'วัว', mag: '+1.6', dist: '~444 ปีแสง', tip: 'ถ่ายรวมนานขึ้นจะเห็นฝุ่นฟ้า', simbad: 'M+45' },

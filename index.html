@@ -24,7 +24,7 @@
     body.night-red {
       --bg: #0b0102;
       --app-bg: #140203;
-      --card: rgba(45, 7, 10, 0.78);
+      --card: rgba(45, 7, 10, 0.76);
       --card-border: rgba(255, 90, 90, 0.25);
       --text: #ffa6a6;
       --muted: #cc7272;
@@ -84,7 +84,7 @@
     .btn-ghost { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: var(--text); }
     body.night-red .btn { background: #b91c1c; color: #ffe5e5; }
 
-    .hero { position: relative; height: 255px; overflow: hidden; }
+    .hero { position: relative; height: 250px; overflow: hidden; }
     #skyCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     .hero-overlay {
       position: relative; z-index: 2; height: 100%; padding: 16px 18px 18px;
@@ -153,8 +153,7 @@
     .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); }
     table.cmp { width: 100%; border-collapse: collapse; font-size: 12px; }
     table.cmp th, table.cmp td { padding: 9px 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.07); vertical-align: middle; }
-    table.cmp th { background: rgba(255,255,255,0.05); color: var(--muted); font-weight: 700; }
-    table.cmp tr:last-child td { border-bottom: none; }
+    table.cmp th { background: rgba(255,255,255,0.05); color: var(--muted); }
     .tag-ok { color: var(--ok); font-weight: 700; }
     .tag-warn { color: var(--warn); font-weight: 700; }
     .tag-bad { color: var(--bad); font-weight: 700; }
@@ -385,7 +384,7 @@
       </div>
     </section>
 
-    <!-- 5. ดาวปัจจุบัน -->
+    <!-- 5. ดาวปัจจุบัน (อัปเดตเฉพาะแท็บนี้ใน v1.0.0.2) -->
     <section class="tab" id="tab-sky">
       <div class="container">
         <div class="card">
@@ -428,10 +427,10 @@
             <div class="stat-note" id="moonInterferenceBox" style="margin-top:6px; color:var(--text);"></div>
           </div>
           <div class="grid2">
-            <div class="stat-box"><div class="stat-label">🌅 ขึ้นพ้นขอบฟ้า</div><div class="stat-val" id="skyRiseVal">--:--</div><div class="stat-note" id="skyRiseAz"></div></div>
+            <div class="stat-box"><div class="stat-label">🌅 ขึ้น</div><div class="stat-val" id="skyRiseVal">--:--</div><div class="stat-note" id="skyRiseAz"></div></div>
             <div class="stat-box"><div class="stat-label">🌇 ตก</div><div class="stat-val" id="skySetVal">--:--</div><div class="stat-note" id="skySetAz"></div></div>
-            <div class="stat-box"><div class="stat-label">📸 ช่วงเวลาที่ควรถ่าย</div><div class="stat-val" id="skyBestWindow" style="font-size:15px;">--:--</div><div class="stat-note">อ้างอิงมุมเงย ≥ 25°</div></div>
-            <div class="stat-box"><div class="stat-label">🧭 ตำแหน่งตอนนี้</div><div class="stat-val" id="skyNowAz">--°</div><div class="stat-note" id="skyTransitVal"></div></div>
+            <div class="stat-box"><div class="stat-label">📸 ช่วงควรถ่าย</div><div class="stat-val" id="skyBestWindow" style="font-size:15px;">--:--</div><div class="stat-note">มุมเงย ≥ 25°</div></div>
+            <div class="stat-box"><div class="stat-label">🧭 ตอนนี้</div><div class="stat-val" id="skyNowAz">--°</div><div class="stat-note" id="skyTransitVal"></div></div>
           </div>
         </div>
 
@@ -513,7 +512,7 @@
         <button class="btn btn-sm" type="button" onclick="forceRefreshAppCache()">🧹 ล้างแคช &amp; ดึงโค้ดใหม่</button>
         <button class="btn btn-sm btn-ghost" type="button" onclick="cycleRedIntensity()">👁️ ปรับความเข้มแสงแดง</button>
       </div>
-      <div class="changelog-item"><strong>v1.0.0.2</strong><div class="stat-note">เพิ่มช่องค้นหาวัตถุนอกรายการ (CDS Sesame + OpenNGC mirror), ตารางเทียบแหล่งอ้างอิง และขยายรายการกาแล็กซี/เนบิวลาเป็นหมวดละ 10 รายการ</div></div>
+      <div class="changelog-item"><strong>v1.0.0.2</strong><div class="stat-note">คงโครงสร้างแท็บ 1–4 จาก v1.0.0.1 เดิมทั้งหมด และอัปเดตเฉพาะแท็บ "ดาวปัจจุบัน" (ช่องค้นหาวัตถุนอกรายการ, ตารางเทียบแหล่งอ้างอิง, แคตตาล็อกกาแล็กซี/เนบิวลาหมวดละ 10 รายการ และวิธีเล็งดาวด้วยมือ)</div></div>
     </div>
   </div>
 
@@ -550,7 +549,7 @@
       const palms = Math.floor(rem / 25); if (palms > 0) { parts.push(`กางฝ่ามือ ${palms}x`); rem -= palms * 25; }
       const fists = Math.floor(rem / 10); if (fists > 0) { parts.push(`กำปั้น ${fists}x`); rem -= fists * 10; }
       if (rem >= 5) { parts.push('3 นิ้วกลาง'); rem -= 5; }
-      if (rem > 0) parts.push(`นิ้วก้อย ${rem}x`);
+      if (rem > 0) { parts.push(`นิ้วก้อย ${rem}x`); }
       return `ทาบมือเล็ง (ชูแขนสุด): ราว ${parts.join(' + ')}`;
     }
 
@@ -565,7 +564,10 @@
       location.replace(u.toString());
     }
 
-    function toggleNightRed() { document.body.classList.toggle('night-red'); drawMoonCanvas(); }
+    function toggleNightRed() {
+      document.body.classList.toggle('night-red');
+      drawMoonCanvas();
+    }
     function cycleRedIntensity() {
       document.body.classList.add('night-red');
       redIntensityStep = (redIntensityStep + 1) % 3;
@@ -644,6 +646,7 @@
         ctx.fillRect(0, 0, 76, 76);
       }
 
+      // เงาข้างแรม/ข้างขึ้นแบบง่ายและเสถียร (คงเดิมจาก v1.0.0.1)
       const darkRatio = 1 - lunar.illum / 100;
       if (darkRatio > 0.05) {
         ctx.fillStyle = 'rgba(2, 5, 12, 0.78)';
@@ -655,7 +658,7 @@
       document.getElementById('moonPhaseText').textContent = `สว่าง ${lunar.illum}% · ${lunar.short}`;
       document.getElementById('moonIllumBadge').textContent = `สว่าง ${lunar.illum}%`;
       document.getElementById('thaiLunarText').textContent = lunar.label;
-      document.getElementById('moonVisualNote').textContent = lunar.ageFromFull < 15 ? 'สว่างค่อยๆ ลดลง เหลือด้านซ้าย' : 'สว่างค่อยๆ เพิ่มขึ้นจากด้านขวา';
+      document.getElementById('moonVisualNote').textContent = lunar.ageFromFull < 15 ? 'สว่างค่อยๆ ลดลง' : 'สว่างค่อยๆ เพิ่มขึ้น';
 
       const baseSunriseMin = 6 * 60 + 20 - (state.lon - 100.5) * 4;
       const riseMin = ((Math.round(baseSunriseMin + phase * 1440) % 1440) + 1440) % 1440;
@@ -747,7 +750,7 @@
         setText: set ? `${set.t} น.` : 'ไม่ตกช่วงนี้',
         setAz: set ? `${Math.round(set.az)}° ${azToThaiDir(set.az)}` : '-',
         transit,
-        bestWindow: (bestStart && bestEnd) ? `${bestStart}–${bestEnd}` : 'มุมเงยไม่ถึง 25°'
+        bestWindow: (bestStart && bestEnd) ? `${bestStart}–${bestEnd}` : 'ต่ำกว่า 25°'
       };
     }
 
@@ -886,15 +889,22 @@
       document.getElementById('skyTransitVal').textContent = `สูงสุดราว ${sched.transit} น.`;
       document.getElementById('skyHandCue').textContent = altToHandCue(posNow.altDeg);
 
+      const box = document.getElementById('skyStatusBox');
+      if (posNow.altDeg >= 25) {
+        box.className = 'sky-alert up';
+        document.getElementById('skyStatusTitle').textContent = `🟢 ${item.name} พร้อมถ่าย`;
+      } else if (posNow.altDeg > 0) {
+        box.className = 'sky-alert wait';
+        document.getElementById('skyStatusTitle').textContent = `🟡 ${item.name} ขึ้นแล้วแต่มุมต่ำ`;
+      } else {
+        box.className = 'sky-alert down';
+        document.getElementById('skyStatusTitle').textContent = `⏳ ${item.name} อยู่ใต้ขอบฟ้าตอนนี้`;
+      }
+      document.getElementById('skyStatusDetail').textContent = `ทิศ ${azToThaiDir(posNow.azDeg)} (${Math.round(posNow.azDeg)}°) · ${item.tip}`;
+
       const lunar = getThaiLunarInfo(now);
       document.getElementById('moonInterferenceBox').textContent =
         lunar.illum > 65 ? `⚠️ แสงจันทร์สว่าง ${lunar.illum}% — เหมาะกับ Narrowband / ดาวเคราะห์` : `🟢 แสงจันทร์สว่าง ${lunar.illum}% — เหมาะกับ Widefield / กาแล็กซี / Milky Way`;
-
-      const box = document.getElementById('skyStatusBox');
-      if (posNow.altDeg >= 25) { box.className = 'sky-alert up'; document.getElementById('skyStatusTitle').textContent = `🟢 ${item.name} พร้อมถ่าย`; }
-      else if (posNow.altDeg > 0) { box.className = 'sky-alert wait'; document.getElementById('skyStatusTitle').textContent = `🟡 ${item.name} ขึ้นแล้วแต่มุมต่ำ`; }
-      else { box.className = 'sky-alert down'; document.getElementById('skyStatusTitle').textContent = `⏳ ${item.name} อยู่ใต้ขอบฟ้าตอนนี้`; }
-      document.getElementById('skyStatusDetail').textContent = `ทิศ ${azToThaiDir(posNow.azDeg)} (${Math.round(posNow.azDeg)}°) · ${item.tip}`;
 
       document.getElementById('skyAccuracyBadge').textContent = item.isExternal ? 'ดึงจากภายนอก' : 'พิกัด RA/Dec มาตรฐาน';
       document.getElementById('skyMetaBox').innerHTML = `<div><strong>กลุ่มดาว/ประเภท:</strong> ${item.constellation || '-'} · <strong>Mag:</strong> ${item.mag || '-'} · <strong>ระยะ:</strong> ${item.dist || '-'}</div><div><strong>คำแนะนำ:</strong> ${item.tip}</div>`;
@@ -907,33 +917,80 @@
     }
 
     function requestGPS() {
-      const banner = document.getElementById('gpsBanner'), msg = document.getElementById('gpsMsg'), btn = document.getElementById('gpsBtn');
+      const banner = document.getElementById('gpsBanner');
+      const msg = document.getElementById('gpsMsg');
+      const btn = document.getElementById('gpsBtn');
       if (!navigator.geolocation) { msg.textContent = '🔴 เครื่องไม่รองรับ GPS'; return; }
-      banner.className = 'gps-banner searching'; msg.textContent = '🟡 กำลังค้นหา GPS...'; btn.textContent = 'กำลังหา...';
-      const timer = setTimeout(() => { banner.className = 'gps-banner'; msg.textContent = `🔴 GPS ใช้เวลานาน — ใช้ ${state.name}`; btn.textContent = 'ลองใหม่'; }, 8000);
+      banner.className = 'gps-banner searching';
+      msg.textContent = '🟡 กำลังค้นหา GPS...';
+      btn.textContent = 'กำลังหา...';
+
+      const timer = setTimeout(() => {
+        banner.className = 'gps-banner';
+        msg.textContent = `🔴 GPS ใช้เวลานานเกินไป — ใช้ ${state.name}`;
+        btn.textContent = 'ลองใหม่';
+      }, 8000);
+
       navigator.geolocation.getCurrentPosition(
-        (pos) => { clearTimeout(timer); state = { lat: Number(pos.coords.latitude.toFixed(2)), lon: Number(pos.coords.longitude.toFixed(2)), name: 'พิกัด GPS ปัจจุบัน' }; banner.className = 'gps-banner connected'; msg.textContent = '🟢 เชื่อมต่อ GPS สำเร็จแล้ว'; btn.textContent = 'อัปเดต GPS'; loadAll(true); },
-        () => { clearTimeout(timer); banner.className = 'gps-banner'; msg.textContent = '🔴 เปิด GPS ไม่สำเร็จ'; btn.textContent = 'ลองใหม่'; },
+        (pos) => {
+          clearTimeout(timer);
+          state = { lat: Number(pos.coords.latitude.toFixed(2)), lon: Number(pos.coords.longitude.toFixed(2)), name: 'พิกัด GPS ปัจจุบัน' };
+          banner.className = 'gps-banner connected';
+          msg.textContent = '🟢 เชื่อมต่อ GPS สำเร็จ';
+          btn.textContent = 'อัปเดต GPS';
+          loadAll(true);
+        },
+        (err) => {
+          clearTimeout(timer);
+          banner.className = 'gps-banner';
+          msg.textContent = `🔴 เปิด GPS ไม่สำเร็จ (${err.code === 1 ? 'ไม่ได้อนุญาต' : 'สัญญาณอ่อน'})`;
+          btn.textContent = 'ลองใหม่';
+        },
         { enableHighAccuracy: false, timeout: 7500, maximumAge: 300000 }
       );
     }
 
-    function setPresetLocation() { const [lat, lon, name] = document.getElementById('presetLoc').value.split(','); state = { lat: Number(lat), lon: Number(lon), name }; loadAll(true); }
-    function getFavorites() { try { const r = JSON.parse(localStorage.getItem(FAV_KEY) || 'null'); if (Array.isArray(r) && r.length) return r; } catch (e) {} return [{ lat: 7.14, lon: 100.59, name: 'พะวง, สงขลา' }, { lat: 7.20, lon: 100.60, name: 'ชายทะเลสงขลา' }]; }
-    function renderFavoritesBar() { document.getElementById('favoritesBar').innerHTML = getFavorites().map(f => `<button class="btn btn-sm btn-ghost" type="button" onclick="state={lat:${f.lat},lon:${f.lon},name:'${f.name.replace(/'/g,'')}'};loadAll(true);">⭐ ${f.name}</button>`).join(''); }
-    function saveCurrentFavorite() { const favs = getFavorites(); if (!favs.some(f => f.name === state.name)) { favs.unshift({ lat: state.lat, lon: state.lon, name: state.name }); localStorage.setItem(FAV_KEY, JSON.stringify(favs.slice(0, 6))); } renderFavoritesBar(); }
+    function setPresetLocation() {
+      const [lat, lon, name] = document.getElementById('presetLoc').value.split(',');
+      state = { lat: Number(lat), lon: Number(lon), name };
+      loadAll(true);
+    }
+    function getFavorites() {
+      try { const r = JSON.parse(localStorage.getItem(FAV_KEY) || 'null'); if (Array.isArray(r) && r.length) return r; } catch (e) {}
+      return [{ lat: 7.14, lon: 100.59, name: 'พะวง, สงขลา' }, { lat: 7.20, lon: 100.60, name: 'ชายทะเลสงขลา' }];
+    }
+    function renderFavoritesBar() {
+      document.getElementById('favoritesBar').innerHTML = getFavorites().map(f =>
+        `<button class="btn btn-sm btn-ghost" type="button" onclick="state={lat:${f.lat},lon:${f.lon},name:'${f.name.replace(/'/g,'')}'};loadAll(true);">⭐ ${f.name}</button>`
+      ).join('');
+    }
+    function saveCurrentFavorite() {
+      const favs = getFavorites();
+      if (!favs.some(f => f.name === state.name)) {
+        favs.unshift({ lat: state.lat, lon: state.lon, name: state.name });
+        localStorage.setItem(FAV_KEY, JSON.stringify(favs.slice(0, 6)));
+      }
+      renderFavoritesBar();
+    }
     async function searchPlaces() {
-      const q = document.getElementById('placeSearchInput').value.trim(); if (!q) return;
-      const box = document.getElementById('placeSearchResults'); box.innerHTML = '<div class="stat-note">กำลังค้นหา...</div>';
+      const q = document.getElementById('placeSearchInput').value.trim();
+      if (!q) return;
+      const box = document.getElementById('placeSearchResults');
+      box.innerHTML = '<div class="stat-note">กำลังค้นหา...</div>';
       try {
-        const data = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=th&format=json`)).json();
+        const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=th&format=json`);
+        const data = await res.json();
         const list = data.results || [];
-        box.innerHTML = list.length ? list.map(r => { const label = [r.name, r.admin1].filter(Boolean).join(', '); return `<button class="search-item" type="button" onclick="state={lat:${r.latitude.toFixed(2)},lon:${r.longitude.toFixed(2)},name:'${label.replace(/'/g,'')}'};document.getElementById('placeSearchResults').innerHTML='';loadAll(true);">📍 ${label}</button>`; }).join('') : '<div class="stat-note">ไม่พบสถานที่</div>';
+        box.innerHTML = list.length ? list.map(r => {
+          const label = [r.name, r.admin1].filter(Boolean).join(', ');
+          return `<button class="search-item" type="button" onclick="state={lat:${r.latitude.toFixed(2)},lon:${r.longitude.toFixed(2)},name:'${label.replace(/'/g,'')}'};document.getElementById('placeSearchResults').innerHTML='';loadAll(true);">📍 ${label}</button>`;
+        }).join('') : '<div class="stat-note">ไม่พบสถานที่</div>';
       } catch (e) { box.innerHTML = '<div class="stat-note">ค้นหาไม่สำเร็จ</div>'; }
     }
 
     function updateWindyEmbed(bust) {
-      const f = document.getElementById('windyFrame'); if (!f) return;
+      const f = document.getElementById('windyFrame');
+      if (!f) return;
       const t = bust ? `&_t=${Date.now()}` : '';
       f.src = `https://embed.windy.com/embed2.html?lat=${state.lat}&lon=${state.lon}&detailLat=${state.lat}&detailLon=${state.lon}&width=440&height=245&zoom=8&overlay=clouds&product=ecmwf${t}`;
       document.getElementById('windyLink').href = `https://www.windy.com/?${state.lat},${state.lon},8`;
@@ -941,50 +998,86 @@
     }
 
     function initDaySelect() {
-      const sel = document.getElementById('daySelect'), now = new Date();
-      sel.innerHTML = Array.from({ length: 7 }, (_, i) => { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i); return `<option value="${i}">${i === 0 ? `วันนี้ (${d.getDate()} ${THAI_MONTHS[d.getMonth()]}) · ปัจจุบัน` : `${THAI_DAYS[d.getDay()]} ${d.getDate()} ${THAI_MONTHS[d.getMonth()]}`}</option>`; }).join('');
+      const sel = document.getElementById('daySelect');
+      const now = new Date();
+      sel.innerHTML = Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+        return `<option value="${i}">${i === 0 ? 'วันนี้ (เวลาปัจจุบัน)' : `${THAI_DAYS[d.getDay()]} ${d.getDate()} ${THAI_MONTHS[d.getMonth()]}`}</option>`;
+      }).join('');
     }
     function onForecastDayChange() { selectedDayOffset = Number(document.getElementById('daySelect').value) || 0; if (cachedOM) renderHomeFromOM(cachedOM, selectedDayOffset); }
     function clearForecastDay() { selectedDayOffset = 0; document.getElementById('daySelect').value = '0'; if (cachedOM) renderHomeFromOM(cachedOM, 0); }
 
     function renderHomeFromOM(om, dayOffset = 0) {
-      const h = om.hourly || {}, times = h.time || []; if (!times.length) return;
+      const h = om.hourly || {};
+      const times = h.time || [];
+      if (!times.length) return;
       const now = new Date();
       let idx = 0;
-      if (dayOffset === 0) { idx = times.findIndex(t => new Date(t) >= now); if (idx < 0) idx = 0; }
-      else { const td = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset, 18, 0, 0); const prefix = `${td.getFullYear()}-${pad2(td.getMonth() + 1)}-${pad2(td.getDate())}T18:00`; idx = times.findIndex(t => t.startsWith(prefix)); if (idx < 0) idx = Math.min(dayOffset * 24, times.length - 12); }
-      const pick = (arr, fb = 0) => Array.isArray(arr) && arr[idx] !== undefined && arr[idx] !== null ? arr[idx] : fb;
-      const cloud = pick(h.cloud_cover_ecmwf_ifs025 || h.cloud_cover, 40), cloudGFS = h.cloud_cover_gfs_seamless ? pick(h.cloud_cover_gfs_seamless, null) : null;
-      const low = pick(h.cloud_cover_low_ecmwf_ifs025 || h.cloud_cover_low, cloud), mid = pick(h.cloud_cover_mid_ecmwf_ifs025 || h.cloud_cover_mid, 20), high = pick(h.cloud_cover_high_ecmwf_ifs025 || h.cloud_cover_high, 20);
-      const wind = pick(h.wind_gusts_10m_ecmwf_ifs025 || h.wind_gusts_10m, 12), hum = pick(h.relative_humidity_2m_ecmwf_ifs025 || h.relative_humidity_2m, 75), dew = pick(h.dew_point_2m_ecmwf_ifs025 || h.dew_point_2m, 22);
-      const temp = pick(h.temperature_2m_ecmwf_ifs025 || h.temperature_2m, 28), rain = pick(h.precipitation_probability_gfs_seamless || h.precipitation_probability, 15), pressure = pick(h.pressure_msl_ecmwf_ifs025 || h.pressure_msl, 1010);
+      if (dayOffset === 0) {
+        idx = times.findIndex(t => new Date(t) >= now);
+        if (idx < 0) idx = 0;
+      } else {
+        const target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset, 18, 0, 0);
+        const prefix = `${target.getFullYear()}-${pad2(target.getMonth() + 1)}-${pad2(target.getDate())}T18:00`;
+        idx = times.findIndex(t => t.startsWith(prefix));
+        if (idx < 0) idx = Math.min(dayOffset * 24, times.length - 12);
+      }
+
+      const pick = (arr, fallback = 0) => Array.isArray(arr) && arr[idx] !== undefined && arr[idx] !== null ? arr[idx] : fallback;
+      const cloud = pick(h.cloud_cover_ecmwf_ifs025 || h.cloud_cover, 40);
+      const low = pick(h.cloud_cover_low_ecmwf_ifs025 || h.cloud_cover_low, cloud);
+      const mid = pick(h.cloud_cover_mid_ecmwf_ifs025 || h.cloud_cover_mid, 20);
+      const high = pick(h.cloud_cover_high_ecmwf_ifs025 || h.cloud_cover_high, 20);
+      const wind = pick(h.wind_gusts_10m_ecmwf_ifs025 || h.wind_gusts_10m, 12);
+      const hum = pick(h.relative_humidity_2m_ecmwf_ifs025 || h.relative_humidity_2m, 75);
+      const dew = pick(h.dew_point_2m_ecmwf_ifs025 || h.dew_point_2m, 22);
+      const temp = pick(h.temperature_2m_ecmwf_ifs025 || h.temperature_2m, 28);
+      const rain = pick(h.precipitation_probability_gfs_seamless || h.precipitation_probability, 15);
+      const pressure = pick(h.pressure_msl_ecmwf_ifs025 || h.pressure_msl, 1010);
 
       const score = Math.max(0, Math.min(100, Math.round(100 - low * 0.7 - mid * 0.25 - high * 0.1 - wind * 0.8 - rain * 0.5)));
       document.getElementById('scoreVal').textContent = score;
       document.getElementById('tempVal').textContent = `${Math.round(temp)}°`;
       document.getElementById('pressurePill').textContent = `${Math.round(pressure)} hPa`;
       document.getElementById('statusText').textContent = score >= 70 ? '🟢 ฟ้าเปิด น่าดูดาว/ถ่ายภาพ' : score >= 40 ? '🟡 พอได้ มีเมฆหรือลมบางช่วง' : '🔴 ไม่แนะนำ ฟ้าปิด/ฝน/ลมแรง';
-      document.getElementById('cloudVal').textContent = `${cloud}%`; document.getElementById('windVal').textContent = `${wind} km/h`;
-      document.getElementById('dewVal').textContent = `${hum}% / ${dew}°C`; document.getElementById('dewRisk').textContent = (temp - dew < 3) ? '⚠️ เสี่ยงฝ้าขึ้นหน้าเลนส์' : 'ปลอดภัยจากฝ้า';
+      document.getElementById('cloudVal').textContent = `${cloud}%`;
+      document.getElementById('windVal').textContent = `${wind} km/h`;
+      document.getElementById('dewVal').textContent = `${hum}% / ${dew}°C`;
+      document.getElementById('dewRisk').textContent = (temp - dew < 3) ? '⚠️ เสี่ยงฝ้าขึ้นหน้าเลนส์' : 'ปลอดภัยจากฝ้า';
       document.getElementById('rainVal').textContent = `${rain}%`;
-      if (cloudGFS !== null) { const diff = Math.abs(cloud - cloudGFS); document.getElementById('consensusPill').textContent = diff <= 20 ? `✅ ตรงกัน (${cloud}% / ${cloudGFS}%)` : `⚠️ ต่างกัน (${cloud}% vs ${cloudGFS}%)`; }
 
       const cloudArr = h.cloud_cover_ecmwf_ifs025 || h.cloud_cover || [];
-      let html = '', clearCount = 0;
-      for (let i = idx; i < Math.min(idx + 12, times.length); i += 2) { const cc = cloudArr[i] ?? 0; if (cc <= 35) clearCount++; html += `<div class="hourly-item"><div class="hourly-date">${times[i].slice(8, 10)}/${times[i].slice(5, 7)}</div><div class="hourly-time">${times[i].slice(11, 16)}</div><div class="hourly-bar"><div class="hourly-fill" style="height:${Math.max(8, cc)}%;"></div></div><strong>${cc}%</strong></div>`; }
+      let html = '';
+      for (let i = idx; i < Math.min(idx + 12, times.length); i += 2) {
+        const cc = cloudArr[i] ?? 0;
+        html += `<div class="hourly-item"><div class="hourly-date">${times[i].slice(8, 10)}/${times[i].slice(5, 7)}</div><div class="hourly-time">${times[i].slice(11, 16)}</div><div class="hourly-bar"><div class="hourly-fill" style="height:${Math.max(8, cc)}%;"></div></div><strong>${cc}%</strong></div>`;
+      }
       document.getElementById('hourlyGrid').innerHTML = html;
-      document.getElementById('windowSummary').textContent = clearCount ? `ฟ้าโปร่ง ${clearCount * 2} ชม.` : 'เมฆมากทั้งช่วง';
 
+      // 7-day strip
       let strip = '';
-      for (let d = 0; d < 7; d++) { const td = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, 18, 0, 0); const prefix = `${td.getFullYear()}-${pad2(td.getMonth() + 1)}-${pad2(td.getDate())}T18:00`; const di = times.findIndex(t => t.startsWith(prefix)); const cc = di >= 0 ? (cloudArr[di] ?? 50) : 50; const sc = Math.max(0, Math.min(100, Math.round(100 - cc * 0.8))); strip += `<div class="week-chip ${d === dayOffset ? 'active' : ''}" onclick="selectedDayOffset=${d};document.getElementById('daySelect').value='${d}';renderHomeFromOM(cachedOM,${d});"><span>${THAI_DAYS[td.getDay()]} ${td.getDate()}</span><strong>${sc}</strong></div>`; }
+      for (let d = 0; d < 7; d++) {
+        const td = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, 18, 0, 0);
+        const prefix = `${td.getFullYear()}-${pad2(td.getMonth() + 1)}-${pad2(td.getDate())}T18:00`;
+        const di = times.findIndex(t => t.startsWith(prefix));
+        const cc = di >= 0 ? (cloudArr[di] ?? 50) : 50;
+        const sc = Math.max(0, Math.min(100, Math.round(100 - cc * 0.8)));
+        strip += `<div class="week-chip ${d === dayOffset ? 'active' : ''}" onclick="selectedDayOffset=${d};document.getElementById('daySelect').value='${d}';renderHomeFromOM(cachedOM,${d});"><span>${THAI_DAYS[td.getDay()]} ${td.getDate()}</span><strong>${sc}</strong></div>`;
+      }
       document.getElementById('weekSummaryStrip').innerHTML = strip;
 
-      document.getElementById('lowPct').textContent = `${low}%`; document.getElementById('midPct').textContent = `${mid}%`; document.getElementById('highPct').textContent = `${high}%`;
-      document.getElementById('lowMarker').style.left = `${low}%`; document.getElementById('midMarker').style.left = `${mid}%`; document.getElementById('highMarker').style.left = `${high}%`;
+      // Weather tab extras
+      document.getElementById('lowPct').textContent = `${low}%`;
+      document.getElementById('midPct').textContent = `${mid}%`;
+      document.getElementById('highPct').textContent = `${high}%`;
+      document.getElementById('lowMarker').style.left = `${low}%`;
+      document.getElementById('midMarker').style.left = `${mid}%`;
+      document.getElementById('highMarker').style.left = `${high}%`;
       const spread = Math.max(0, Number(temp) - Number(dew));
       document.getElementById('cloudBaseVal').textContent = `${Math.round(spread * 125)} m`;
       document.getElementById('fogVerdict').textContent = spread < 2 ? 'เสี่ยงหมอก' : 'ต่ำ';
-      document.getElementById('cmpTableBody').innerHTML = `<tr><td>ECMWF</td><td>${cloud}% (${Math.round(temp)}°C)</td><td><span class="tag-ok">พร้อม</span></td></tr><tr><td>GFS</td><td>${cloudGFS !== null ? cloudGFS + '%' : '-'}</td><td><span class="tag-muted">เทียบ</span></td></tr><tr><td>กรมอุตุฯ</td><td>ทางการ</td><td><a class="btn btn-sm" href="https://www.tmd.go.th/" target="_blank" rel="noopener">เปิด</a></td></tr>`;
+      document.getElementById('cmpTableBody').innerHTML = `<tr><td>ECMWF</td><td>${cloud}% (${Math.round(temp)}°C)</td><td><span class="tag-ok">พร้อม</span></td></tr>`;
 
       const d = om.daily || {};
       const sr = (d.sunrise_ecmwf_ifs025 && d.sunrise_ecmwf_ifs025[0]) || (d.sunrise && d.sunrise[0]);
@@ -994,7 +1087,9 @@
         document.getElementById('sunsetVal').textContent = String(ss).slice(11, 16) + ' น.';
         const base = new Date(ss);
         const addM = (m) => { const dt = new Date(base.getTime() + m * 60000); return `${pad2(dt.getHours())}:${pad2(dt.getMinutes())} น.`; };
-        document.getElementById('twCivil').textContent = addM(24); document.getElementById('twNautical').textContent = addM(54); document.getElementById('twAstro').textContent = addM(84);
+        document.getElementById('twCivil').textContent = addM(24);
+        document.getElementById('twNautical').textContent = addM(54);
+        document.getElementById('twAstro').textContent = addM(84);
       }
     }
 
@@ -1009,9 +1104,11 @@
 
       const url = `https://api.open-meteo.com/v1/forecast?latitude=${state.lat}&longitude=${state.lon}&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,temperature_2m,dew_point_2m,relative_humidity_2m,precipitation_probability,wind_gusts_10m,pressure_msl&daily=sunrise,sunset&models=ecmwf_ifs025,gfs_seamless&forecast_days=7&timezone=auto`;
       try {
-        const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 8000);
-        const om = await (await fetch(url, { signal: ctrl.signal })).json();
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 8000);
+        const res = await fetch(url, { signal: ctrl.signal });
         clearTimeout(t);
+        const om = await res.json();
         if (om && om.hourly) {
           cachedOM = om;
           try { localStorage.setItem(CACHE_KEY_OM, JSON.stringify({ savedAt: Date.now(), om })); } catch (e) {}
@@ -1037,11 +1134,20 @@
 
     function renderChecklist() {
       const items = ['แบตเตอรี่/พาวเวอร์แบงก์พร้อม', 'การ์ดว่าง', 'ฮู้ด/Dew Heater', 'ระดับน้ำขาตั้งกล้อง'];
-      let saved = []; try { saved = JSON.parse(localStorage.getItem(CHECK_KEY) || '[]'); } catch (e) {}
-      document.getElementById('sessionChecklist').innerHTML = items.map((txt, i) => `<label class="check-row"><input type="checkbox" ${saved.includes(i) ? 'checked' : ''} onchange="toggleCheck(${i})"/><span>${txt}</span></label>`).join('');
+      let saved = [];
+      try { saved = JSON.parse(localStorage.getItem(CHECK_KEY) || '[]'); } catch (e) {}
+      document.getElementById('sessionChecklist').innerHTML = items.map((txt, i) =>
+        `<label class="check-row"><input type="checkbox" ${saved.includes(i) ? 'checked' : ''} onchange="toggleCheck(${i})"/><span>${txt}</span></label>`
+      ).join('');
       document.getElementById('checklistProgress').textContent = `${saved.length}/${items.length}`;
     }
-    function toggleCheck(i) { let saved = []; try { saved = JSON.parse(localStorage.getItem(CHECK_KEY) || '[]'); } catch (e) {} saved = saved.includes(i) ? saved.filter(x => x !== i) : [...saved, i]; localStorage.setItem(CHECK_KEY, JSON.stringify(saved)); renderChecklist(); }
+    function toggleCheck(i) {
+      let saved = [];
+      try { saved = JSON.parse(localStorage.getItem(CHECK_KEY) || '[]'); } catch (e) {}
+      saved = saved.includes(i) ? saved.filter(x => x !== i) : [...saved, i];
+      localStorage.setItem(CHECK_KEY, JSON.stringify(saved));
+      renderChecklist();
+    }
 
     function enableCompass() {
       const handler = (e) => {
@@ -1054,9 +1160,12 @@
       };
       if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
         DeviceOrientationEvent.requestPermission().then(s => { if (s === 'granted') window.addEventListener('deviceorientation', handler, true); }).catch(() => {});
-      } else { window.addEventListener('deviceorientation', handler, true); }
+      } else {
+        window.addEventListener('deviceorientation', handler, true);
+      }
     }
 
+    // เริ่มต้น
     moonImg = new Image();
     moonImg.onload = () => { moonImgFailed = false; drawMoonCanvas(); };
     moonImg.onerror = () => { moonImgFailed = true; drawMoonCanvas(); };

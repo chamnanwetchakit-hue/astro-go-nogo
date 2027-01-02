@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#071124" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23071124'/%3E%3Ccircle cx='50' cy='50' r='28' fill='%23fbbf24'/%3E%3Ccircle cx='62' cy='40' r='24' fill='%23071124'/%3E%3Ccircle cx='30' cy='28' r='2.5' fill='%23fff'/%3E%3Ccircle cx='76' cy='68' r='2' fill='%23fff'/%3E%3C/svg%3E">
-  <title>Astro Go/No-Go v1.0.0.2</title>
+  <title>Astro Go/No-Go v1.0.0.1</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -152,7 +152,7 @@
 
     .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); }
     table.cmp { width: 100%; border-collapse: collapse; font-size: 12px; }
-    table.cmp th, table.cmp td { padding: 9px 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.07); vertical-align: middle; }
+    table.cmp th, table.cmp td { padding: 9px 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.07); }
     table.cmp th { background: rgba(255,255,255,0.05); color: var(--muted); }
     .tag-ok { color: var(--ok); font-weight: 700; }
     .tag-warn { color: var(--warn); font-weight: 700; }
@@ -181,12 +181,6 @@
     .search-row { display: flex; gap: 8px; margin-top: 8px; }
     .search-results { display: grid; gap: 6px; margin-top: 8px; }
     .search-item { text-align: left; width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 8px 10px; color: var(--text); font-size: 12px; cursor: pointer; }
-    .meta-list { display: grid; gap: 6px; font-size: 12px; color: var(--muted); }
-    .meta-list strong { color: var(--text); }
-    .hand-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .hand-item { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 9px 10px; font-size: 12px; }
-    .hand-item strong { display: block; color: var(--text); font-size: 13px; }
-    .hand-item span { color: var(--accent); font-weight: 700; }
 
     .tab { display: none; }
     .tab.active { display: block; }
@@ -206,7 +200,7 @@
     <div class="gps-banner" id="gpsBanner">
       <div class="gps-left">
         <span class="gps-text" id="gpsMsg">🔴 GPS ยังไม่ได้เปิด — พะวง, สงขลา</span>
-        <button class="ver-badge" type="button" onclick="openVersionModal()">v1.0.0.2</button>
+        <button class="ver-badge" type="button" onclick="openVersionModal()">v1.0.0.1</button>
       </div>
       <div style="display:flex; gap:6px; flex-shrink:0;">
         <button class="btn btn-sm btn-ghost" type="button" onclick="toggleNightRed()" oncontextmenu="event.preventDefault();cycleRedIntensity();" title="โหมดแสงแดง">👁️</button>
@@ -384,46 +378,36 @@
       </div>
     </section>
 
-    <!-- 5. ดาวปัจจุบัน (อัปเดตเฉพาะแท็บนี้ใน v1.0.0.2) -->
+    <!-- 5. ดาวปัจจุบัน -->
     <section class="tab" id="tab-sky">
       <div class="container">
         <div class="card">
           <div class="card-title">
-            <span>🔭 เช็กตำแหน่งดาว &amp; เวลาถ่ายของคืนนี้</span>
+            <span>🔭 ตำแหน่งดาว &amp; เวลาถ่าย</span>
             <span id="skyLocTag" style="color:var(--accent);">พะวง, สงขลา</span>
           </div>
           <div class="grid2" style="margin-bottom:10px;">
             <div>
-              <div class="stat-label">1. เลือกหมวดหมู่</div>
+              <div class="stat-label">1. หมวดหมู่</div>
               <select id="skyCategorySelect" onchange="onSkyCategoryChange()">
                 <option value="milkyway">ทางช้างเผือก (Milky Way)</option>
                 <option value="solar">ระบบสุริยะ</option>
                 <option value="galaxy">กาแล็กซี</option>
                 <option value="nebula">เนบิวลา</option>
                 <option value="cluster">กระจุกดาว</option>
-                <option value="comet">ดาวหาง / เป้าอ้างอิง</option>
               </select>
             </div>
             <div>
-              <div class="stat-label">2. เลือกวัตถุที่สนใจ</div>
-              <select id="skyTargetSelect" onchange="customSkyTarget = null; renderSkyTarget();"></select>
+              <div class="stat-label">2. วัตถุ</div>
+              <select id="skyTargetSelect" onchange="renderSkyTarget()"></select>
             </div>
           </div>
-
-          <div class="search-row" style="margin-top:0; margin-bottom:6px;">
-            <input type="text" id="skySearchInput" placeholder="ค้นหาวัตถุนอกรายการ เช่น NGC 6302, IC 1805, NGC 253" onkeydown="if(event.key==='Enter') searchExternalSkyObject()" style="margin-top:0;" />
-            <button class="btn btn-sm" type="button" id="skySearchBtn" onclick="searchExternalSkyObject()">ค้นหา</button>
-          </div>
-          <div class="stat-note" id="skySearchStatus" style="margin-bottom:8px;">ค้นหา RA/Dec อัตโนมัติจากฐานข้อมูลภายนอกเพื่อคำนวณเวลาขึ้น–ตกและมุมเงยเทียบกับ GPS</div>
-          <div class="fav-row" id="skyHistoryBar" style="margin-top:0; margin-bottom:10px;"></div>
-
           <div class="sky-alert wait" id="skyStatusBox">
-            <div style="display:flex; justify-content:space-between; gap:8px; align-items:center;">
+            <div style="display:flex; justify-content:space-between; gap:8px;">
               <strong id="skyStatusTitle">กำลังคำนวณ...</strong>
               <span class="pill" id="skyAltPill">มุมเงย --°</span>
             </div>
             <div class="stat-note" id="skyStatusDetail" style="margin-top:6px;"></div>
-            <div class="stat-note" id="skyHandCue" style="margin-top:4px; color:#fde68a; font-weight:600;"></div>
             <div class="stat-note" id="moonInterferenceBox" style="margin-top:6px; color:var(--text);"></div>
           </div>
           <div class="grid2">
@@ -431,43 +415,6 @@
             <div class="stat-box"><div class="stat-label">🌇 ตก</div><div class="stat-val" id="skySetVal">--:--</div><div class="stat-note" id="skySetAz"></div></div>
             <div class="stat-box"><div class="stat-label">📸 ช่วงควรถ่าย</div><div class="stat-val" id="skyBestWindow" style="font-size:15px;">--:--</div><div class="stat-note">มุมเงย ≥ 25°</div></div>
             <div class="stat-box"><div class="stat-label">🧭 ตอนนี้</div><div class="stat-val" id="skyNowAz">--°</div><div class="stat-note" id="skyTransitVal"></div></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">
-            <span>📚 ข้อมูลน่าสนใจ &amp; เทียบแหล่งอ้างอิง</span>
-            <div class="card-title-actions">
-              <span id="skyAccuracyBadge" style="color:var(--warn); font-size:11px;">พิกัดมาตรฐาน</span>
-              <button class="btn btn-sm btn-ghost" type="button" id="btnToggleMeta" onclick="toggleCollapsible('skyMetaBody','btnToggleMeta')">ย่อ</button>
-            </div>
-          </div>
-          <div class="collapse-body" id="skyMetaBody">
-            <div class="meta-list" id="skyMetaBox" style="margin-bottom:8px;"></div>
-            <div class="table-wrap">
-              <table class="cmp">
-                <thead><tr><th>แหล่งอ้างอิง</th><th>ผลลัพธ์ / การเทียบเวลา</th><th>ลิงก์</th></tr></thead>
-                <tbody id="skySourceCompareBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">
-            <span>✋ การเล็งดาวด้วยมือ (ชูแขนสุด)</span>
-            <div class="card-title-actions">
-              <button class="btn btn-sm btn-ghost" type="button" id="btnToggleHand" onclick="toggleCollapsible('skyHandBody','btnToggleHand')">ขยาย</button>
-            </div>
-          </div>
-          <div class="collapse-body collapsed" id="skyHandBody">
-            <div class="hand-grid">
-              <div class="hand-item"><strong>นิ้วก้อย</strong><span>~ 1°</span></div>
-              <div class="hand-item"><strong>3 นิ้วกลางรวมกัน</strong><span>~ 5°</span></div>
-              <div class="hand-item"><strong>กำปั้น</strong><span>~ 10°</span></div>
-              <div class="hand-item"><strong>กางนิ้วชี้–นิ้วก้อย</strong><span>~ 15°</span></div>
-              <div class="hand-item" style="grid-column:span 2;"><strong>กางเต็มฝ่ามือ</strong><span>~ 25° (เกณฑ์เริ่มถ่ายภาพ)</span></div>
-            </div>
           </div>
         </div>
 
@@ -507,12 +454,12 @@
 
   <div class="modal-backdrop" id="versionModal" onclick="if(event.target===this) closeVersionModal()">
     <div class="modal-card">
-      <div class="card-title"><span>🏷️ v1.0.0.2</span><button class="btn btn-sm btn-ghost" type="button" onclick="closeVersionModal()">ปิด</button></div>
+      <div class="card-title"><span>🏷️ v1.0.0.1</span><button class="btn btn-sm btn-ghost" type="button" onclick="closeVersionModal()">ปิด</button></div>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button class="btn btn-sm" type="button" onclick="forceRefreshAppCache()">🧹 ล้างแคช &amp; ดึงโค้ดใหม่</button>
         <button class="btn btn-sm btn-ghost" type="button" onclick="cycleRedIntensity()">👁️ ปรับความเข้มแสงแดง</button>
       </div>
-      <div class="changelog-item"><strong>v1.0.0.2</strong><div class="stat-note">คงโครงสร้างแท็บ 1–4 จาก v1.0.0.1 เดิมทั้งหมด และอัปเดตเฉพาะแท็บ "ดาวปัจจุบัน" (ช่องค้นหาวัตถุนอกรายการ, ตารางเทียบแหล่งอ้างอิง, แคตตาล็อกกาแล็กซี/เนบิวลาหมวดละ 10 รายการ และวิธีเล็งดาวด้วยมือ)</div></div>
+      <div class="changelog-item"><strong>v1.0.0.1 (Hotfix)</strong><div class="stat-note">แก้เรนเดอร์ดวงจันทร์เป็น Canvas + fallback, กัน error ตอนโหลด API/GPS และแยกวงจรนาฬิกา/แท็บ</div></div>
     </div>
   </div>
 
@@ -521,7 +468,6 @@
     const FAV_KEY = 'astro_favorites_v1';
     const CHECK_KEY = 'astro_checklist_v1';
     const RED_KEY = 'astro_red_mode_v1';
-    const SKY_HIST_KEY = 'astro_sky_history_v1';
     const THAI_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
     const THAI_DAYS = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
 
@@ -531,8 +477,6 @@
     let redIntensityStep = 0;
     let moonImg = null;
     let moonImgFailed = false;
-    let customSkyTarget = null;
-    let lastLookupSources = [];
 
     function pad2(n) { return String(n).padStart(2, '0'); }
     function deg2rad(d) { return d * Math.PI / 180; }
@@ -541,16 +485,6 @@
     function azToThaiDir(az) {
       const dirs = ['เหนือ', 'ตะวันออกเฉียงเหนือ', 'ตะวันออก', 'ตะวันออกเฉียงใต้', 'ใต้', 'ตะวันตกเฉียงใต้', 'ตะวันตก', 'ตะวันตกเฉียงเหนือ'];
       return dirs[Math.round(norm360(az) / 45) % 8];
-    }
-    function altToHandCue(altDeg) {
-      if (altDeg <= 0) return 'อยู่ใต้ขอบฟ้า — ยังทาบมือเล็งไม่ได้';
-      let rem = Math.round(altDeg);
-      const parts = [];
-      const palms = Math.floor(rem / 25); if (palms > 0) { parts.push(`กางฝ่ามือ ${palms}x`); rem -= palms * 25; }
-      const fists = Math.floor(rem / 10); if (fists > 0) { parts.push(`กำปั้น ${fists}x`); rem -= fists * 10; }
-      if (rem >= 5) { parts.push('3 นิ้วกลาง'); rem -= 5; }
-      if (rem > 0) { parts.push(`นิ้วก้อย ${rem}x`); }
-      return `ทาบมือเล็ง (ชูแขนสุด): ราว ${parts.join(' + ')}`;
     }
 
     function openVersionModal() { document.getElementById('versionModal').classList.add('open'); }
@@ -646,7 +580,7 @@
         ctx.fillRect(0, 0, 76, 76);
       }
 
-      // เงาข้างแรม/ข้างขึ้นแบบง่ายและเสถียร (คงเดิมจาก v1.0.0.1)
+      // เงาข้างแรม/ข้างขึ้นแบบง่ายและเสถียร
       const darkRatio = 1 - lunar.illum / 100;
       if (darkRatio > 0.05) {
         ctx.fillStyle = 'rgba(2, 5, 12, 0.78)';
@@ -669,45 +603,24 @@
 
     const SKY_CATALOG = {
       milkyway: [
-        { id: 'mw-core', name: 'แกนทางช้างเผือก (Galactic Core · Sgr A*)', raHours: 17.761, decDeg: -29.008, constellation: 'คนยิงธนู', mag: 'แถบฝุ่น/ดาวกว้าง', dist: '~26,670 ปีแสง', tip: '14–24mm f/1.4–2.8 ช่วงฟ้ามืดสนิท', simbad: 'Sgr+A*' },
-        { id: 'mw-cygnus', name: 'แถบทางช้างเผือกหงส์ (Cygnus Rift)', raHours: 20.5, decDeg: 40.0, constellation: 'หงส์', mag: 'แถบดาวกว้าง', dist: '~2,000–6,000 ปีแสง', tip: 'Widefield / Star Tracker', simbad: 'Cygnus+X-1' }
+        { id: 'mw-core', name: 'แกนทางช้างเผือก (Galactic Core · Sgr A*)', raHours: 17.761, decDeg: -29.008, tip: '14–24mm f/1.4–2.8 ช่วงฟ้ามืดสนิท' },
+        { id: 'mw-cygnus', name: 'แถบทางช้างเผือกหงส์ (Cygnus)', raHours: 20.5, decDeg: 40.0, tip: 'Widefield / Star Tracker' }
       ],
       solar: [
-        { id: 'moon', name: 'ดวงจันทร์ (Moon)', raHours: 2.0, decDeg: 10.0, constellation: 'ตามรอบโคจร', mag: '-12.7', dist: '~384,400 km', tip: 'ใช้ Moon Filter' },
-        { id: 'jupiter', name: 'ดาวพฤหัสบดี (Jupiter)', raHours: 5.5, decDeg: 22.5, constellation: 'สุริยวิถี', mag: '-2.7', dist: '~4.5 AU', tip: 'ดูแถบเมฆและดวงจันทร์บริวาร' },
-        { id: 'saturn', name: 'ดาวเสาร์ (Saturn)', raHours: 22.8, decDeg: -9.5, constellation: 'สุริยวิถี', mag: '+0.5', dist: '~9.0 AU', tip: 'ตรวจมุมเอียงวงแหวน' }
+        { id: 'moon', name: 'ดวงจันทร์ (Moon)', raHours: 2.0, decDeg: 10.0, tip: 'ใช้ Moon Filter' },
+        { id: 'jupiter', name: 'ดาวพฤหัสบดี (Jupiter)', raHours: 5.5, decDeg: 22.5, tip: 'ดูแถบเมฆและดวงจันทร์บริวาร' },
+        { id: 'saturn', name: 'ดาวเสาร์ (Saturn)', raHours: 22.8, decDeg: -9.5, tip: 'ตรวจมุมเอียงวงแหวน' }
       ],
       galaxy: [
-        { id: 'm31', name: 'M31 กาแล็กซีแอนโดรเมดา', raHours: 0.712, decDeg: 41.27, constellation: 'แอนโดรเมดา', mag: '+3.4', dist: '~2.5 ล้านปีแสง', tip: '50–300mm หรือ Smart Telescope', simbad: 'M+31' },
-        { id: 'm33', name: 'M33 กาแล็กซีไตรแองกูลัม', raHours: 1.564, decDeg: 30.66, constellation: 'สามเหลี่ยม', mag: '+5.7', dist: '~2.7 ล้านปีแสง', tip: 'ต้องฟ้ามืดและเมฆชั้นสูงน้อย', simbad: 'M+33' },
-        { id: 'm51', name: 'M51 กาแล็กซีน้ำวน', raHours: 13.498, decDeg: 47.20, constellation: 'สุนัขล่าเนื้อ', mag: '+8.4', dist: '~23 ล้านปีแสง', tip: 'รอมุมเงยสูง', simbad: 'M+51' },
-        { id: 'm81', name: 'M81 กาแล็กซีของโบเดอ', raHours: 9.926, decDeg: 69.07, constellation: 'หมีใหญ่', mag: '+6.9', dist: '~12 ล้านปีแสง', tip: 'ถ่ายคู่กับ M82 ในเฟรมเดียว', simbad: 'M+81' },
-        { id: 'm82', name: 'M82 กาแล็กซีซิการ์', raHours: 9.931, decDeg: 69.68, constellation: 'หมีใหญ่', mag: '+8.4', dist: '~12 ล้านปีแสง', tip: 'แกนสว่างและโครงสร้าง Starburst', simbad: 'M+82' },
-        { id: 'm104', name: 'M104 กาแล็กซีหมวกปีกกว้าง', raHours: 12.666, decDeg: -11.62, constellation: 'หญิงสาว', mag: '+8.0', dist: '~29 ล้านปีแสง', tip: 'แนวฝุ่นคาดกลางชัดเจน', simbad: 'M+104' },
-        { id: 'm63', name: 'M63 กาแล็กซีทานตะวัน', raHours: 13.264, decDeg: 42.03, constellation: 'สุนัขล่าเนื้อ', mag: '+8.6', dist: '~27 ล้านปีแสง', tip: 'ถ่ายซ้อนหลายเฟรม', simbad: 'M+63' },
-        { id: 'm64', name: 'M64 กาแล็กซีตาดำ', raHours: 12.945, decDeg: 21.68, constellation: 'ผมเบเรนิซิส', mag: '+8.5', dist: '~17 ล้านปีแสง', tip: 'แถบฝุ่นมืดรอบแกนเด่นชัด', simbad: 'M+64' },
-        { id: 'm101', name: 'M101 กาแล็กซีกังหันลม', raHours: 14.053, decDeg: 54.35, constellation: 'หมีใหญ่', mag: '+7.9', dist: '~21 ล้านปีแสง', tip: 'ต้องฟ้าใสจริง', simbad: 'M+101' },
-        { id: 'ngc253', name: 'NGC 253 กาแล็กซีประติมากร', raHours: 0.793, decDeg: -25.29, constellation: 'ช่างแกะสลัก', mag: '+7.2', dist: '~11.4 ล้านปีแสง', tip: 'เป้าเด่นทางใต้', simbad: 'NGC+253' }
+        { id: 'm31', name: 'M31 แอนโดรเมดา', raHours: 0.712, decDeg: 41.27, tip: 'เลนส์ 50–300mm หรือ Smart Telescope' },
+        { id: 'm51', name: 'M51 กาแล็กซีน้ำวน', raHours: 13.498, decDeg: 47.20, tip: 'รอมุมเงยสูง' }
       ],
       nebula: [
-        { id: 'm42', name: 'M42 เนบิวลานายพราน', raHours: 5.588, decDeg: -5.39, constellation: 'นายพราน', mag: '+4.0', dist: '~1,344 ปีแสง', tip: 'ถ่าย HDR แยกแกนสว่าง', simbad: 'M+42' },
-        { id: 'ngc7000', name: 'NGC 7000 เนบิวลาอเมริกาเหนือ', raHours: 20.97, decDeg: 44.33, constellation: 'หงส์', mag: '+4.0', dist: '~2,600 ปีแสง', tip: 'เหมาะกับฟิลเตอร์/มุมกว้าง', simbad: 'NGC+7000' },
-        { id: 'm8', name: 'M8 เนบิวลารากัวร์', raHours: 18.06, decDeg: -24.38, constellation: 'คนยิงธนู', mag: '+6.0', dist: '~4,100 ปีแสง', tip: 'ตรวจขอบฟ้าทางใต้', simbad: 'M+8' },
-        { id: 'm16', name: 'M16 เนบิวลาอินทรี', raHours: 18.313, decDeg: -13.78, constellation: 'งู', mag: '+6.0', dist: '~7,000 ปีแสง', tip: 'เด่นในย่าน H-alpha', simbad: 'M+16' },
-        { id: 'm27', name: 'M27 เนบิวลาดัมเบลล์', raHours: 19.993, decDeg: 22.72, constellation: 'สุนัขจิ้งจอก', mag: '+7.5', dist: '~1,360 ปีแสง', tip: 'เนบิวลาดาวเคราะห์ขนาดใหญ่', simbad: 'M+27' },
-        { id: 'b33', name: 'IC 434 / B33 เนบิวลาหัวม้า', raHours: 5.683, decDeg: -2.45, constellation: 'นายพราน', mag: 'แถบมืด/H-alpha', dist: '~1,500 ปีแสง', tip: 'ถ่ายคู่กับ Alnitak', simbad: 'IC+434' },
-        { id: 'm20', name: 'M20 เนบิวลาไตรฟิด', raHours: 18.04, decDeg: -23.03, constellation: 'คนยิงธนู', mag: '+6.3', dist: '~5,200 ปีแสง', tip: 'ตัดสีแดง–น้ำเงินใกล้ M8', simbad: 'M+20' },
-        { id: 'm17', name: 'M17 เนบิวลาหงส์', raHours: 18.347, decDeg: -16.17, constellation: 'คนยิงธนู', mag: '+6.0', dist: '~5,500 ปีแสง', tip: 'สัญญาณสว่าง ชัดพอสมควร', simbad: 'M+17' },
-        { id: 'ngc2244', name: 'NGC 2244 เนบิวลาดอกกุหลาบ', raHours: 6.533, decDeg: 4.95, constellation: 'ยูนิคอร์น', mag: '+4.8', dist: '~5,200 ปีแสง', tip: 'เลนส์กลาง–กว้างและฟิลเตอร์แคบ', simbad: 'NGC+2244' },
-        { id: 'm78', name: 'M78 เนบิวลาสะท้อนแสง', raHours: 5.779, decDeg: 0.08, constellation: 'นายพราน', mag: '+8.3', dist: '~1,350 ปีแสง', tip: 'โทนฟ้านวลเหนือเข็มขัดนายพราน', simbad: 'M+78' }
+        { id: 'm42', name: 'M42 เนบิวลานายพราน', raHours: 5.588, decDeg: -5.39, tip: 'ถ่าย HDR แยกแกนสว่าง' },
+        { id: 'm8', name: 'M8 เนบิวลารากัวร์', raHours: 18.06, decDeg: -24.38, tip: 'ตรวจขอบฟ้าทางใต้' }
       ],
       cluster: [
-        { id: 'm45', name: 'M45 กระจุกดาวลูกไก่', raHours: 3.79, decDeg: 24.12, constellation: 'วัว', mag: '+1.6', dist: '~444 ปีแสง', tip: 'เก็บเฟรมรวมนานขึ้น', simbad: 'M+45' },
-        { id: 'm13', name: 'M13 กระจุกดาวทรงกลมเฮอร์คิวลีส', raHours: 16.695, decDeg: 36.46, constellation: 'เฮอร์คิวลีส', mag: '+5.8', dist: '~22,200 ปีแสง', tip: 'รวมดาวหนาแน่น', simbad: 'M+13' },
-        { id: 'm35', name: 'M35 กระจุกดาวเปิดคนคู่', raHours: 6.148, decDeg: 24.33, constellation: 'คนคู่', mag: '+5.3', dist: '~2,800 ปีแสง', tip: 'ถ่ายคู่กับ NGC 2158 ได้', simbad: 'M+35' }
-      ],
-      comet: [
-        { id: 'comet-mpc', name: 'ดาวหางล่าสุด (ตรวจ MPC/COBS)', raHours: 2.5, decDeg: 18.0, constellation: 'ตามวงโคจร', mag: 'รอประกาศ', dist: 'เปลี่ยนตามวงโคจร', tip: 'ตรวจ MPC / COBS ก่อนออกพื้นที่' }
+        { id: 'm45', name: 'M45 กระจุกดาวลูกไก่', raHours: 3.79, decDeg: 24.12, tip: 'เก็บเฟรมรวมนานขึ้น' }
       ]
     };
 
@@ -726,8 +639,26 @@
       return { altDeg, azDeg: norm360(azDeg) };
     }
 
-    function scanTargetSchedule(item, baseDate) {
-      const start = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), 18, 0, 0);
+    function onSkyCategoryChange() {
+      const cat = document.getElementById('skyCategorySelect').value;
+      const list = SKY_CATALOG[cat] || [];
+      document.getElementById('skyTargetSelect').innerHTML = list.map(x => `<option value="${x.id}">${x.name}</option>`).join('');
+      renderSkyTarget();
+    }
+
+    function renderSkyTarget() {
+      const cat = document.getElementById('skyCategorySelect').value;
+      const id = document.getElementById('skyTargetSelect').value;
+      const item = (SKY_CATALOG[cat] || []).find(x => x.id === id) || (SKY_CATALOG[cat] || [])[0];
+      if (!item) return;
+
+      document.getElementById('skyLocTag').textContent = state.name;
+      const now = new Date();
+      const posNow = raDecToAltAz(item.raHours, item.decDeg, state.lat, state.lon, now);
+      document.getElementById('skyAltPill').textContent = `มุมเงย ${posNow.altDeg.toFixed(1)}°`;
+      document.getElementById('skyNowAz').textContent = `${Math.round(posNow.azDeg)}°`;
+
+      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 18, 0, 0);
       const rows = [];
       let rise = null, set = null, prev = null, maxAlt = -999, transit = '--:--', bestStart = null, bestEnd = null;
       for (let m = 0; m <= 720; m += 15) {
@@ -737,157 +668,19 @@
         if (p.altDeg > maxAlt) { maxAlt = p.altDeg; transit = t; }
         if (p.altDeg >= 25) { if (!bestStart) bestStart = t; bestEnd = t; }
         if (prev !== null) {
-          if (prev < 0 && p.altDeg >= 0 && !rise) rise = { t, az: p.azDeg };
-          if (prev >= 0 && p.altDeg < 0 && !set) set = { t, az: p.azDeg };
+          if (prev < 0 && p.altDeg >= 0 && !rise) rise = `${t} (${Math.round(p.azDeg)}° ${azToThaiDir(p.azDeg)})`;
+          if (prev >= 0 && p.altDeg < 0 && !set) set = `${t} (${Math.round(p.azDeg)}° ${azToThaiDir(p.azDeg)})`;
         }
         prev = p.altDeg;
         if (m % 120 === 0) rows.push({ t, alt: p.altDeg, az: p.azDeg });
       }
-      return {
-        rows,
-        riseText: rise ? `${rise.t} น.` : 'ไม่ขึ้นช่วงนี้',
-        riseAz: rise ? `${Math.round(rise.az)}° ${azToThaiDir(rise.az)}` : '-',
-        setText: set ? `${set.t} น.` : 'ไม่ตกช่วงนี้',
-        setAz: set ? `${Math.round(set.az)}° ${azToThaiDir(set.az)}` : '-',
-        transit,
-        bestWindow: (bestStart && bestEnd) ? `${bestStart}–${bestEnd}` : 'ต่ำกว่า 25°'
-      };
-    }
 
-    function onSkyCategoryChange() {
-      customSkyTarget = null;
-      const cat = document.getElementById('skyCategorySelect').value;
-      const list = SKY_CATALOG[cat] || [];
-      document.getElementById('skyTargetSelect').innerHTML = list.map(x => `<option value="${x.id}">${x.name}</option>`).join('');
-      renderSkyTarget();
-    }
-
-    function getSkyHistory() {
-      try { const h = JSON.parse(localStorage.getItem(SKY_HIST_KEY) || '[]'); return Array.isArray(h) ? h : []; } catch (e) { return []; }
-    }
-    function pushSkyHistory(query) {
-      const h = [query, ...getSkyHistory().filter(x => x.toLowerCase() !== query.toLowerCase())].slice(0, 5);
-      localStorage.setItem(SKY_HIST_KEY, JSON.stringify(h));
-      renderSkyHistory();
-    }
-    function renderSkyHistory() {
-      const h = getSkyHistory();
-      document.getElementById('skyHistoryBar').innerHTML = h.map(q =>
-        `<button class="btn btn-sm btn-ghost" type="button" onclick="document.getElementById('skySearchInput').value='${q.replace(/'/g,'')}';searchExternalSkyObject();">🔎 ${q}</button>`
-      ).join('');
-    }
-
-    async function fetchFromSesame(query) {
-      const url = `https://cds.unistra.fr/cgi-bin/nph-sesame/-ox/SNV?${encodeURIComponent(query)}`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error('Sesame HTTP ' + res.status);
-      const xml = await res.text();
-      const ra = xml.match(/<jradeg>([^<]+)<\/jradeg>/);
-      const dec = xml.match(/<jdedeg>([^<]+)<\/jdedeg>/);
-      const otype = xml.match(/<otype>([^<]+)<\/otype>/);
-      if (!ra || !dec) return null;
-      return { source: 'CDS Sesame (SIMBAD/NED)', raHours: Number(ra[1]) / 15, decDeg: Number(dec[1]), otype: otype ? otype[1] : 'Deep Sky' };
-    }
-
-    async function fetchFromOpenNGC(query) {
-      const clean = query.toLowerCase().replace(/\s+/g, '');
-      const url = `https://api.allorigins.win/raw?url=${encodeURIComponent('https://raw.githubusercontent.com/mattiaverga/OpenNGC/master/database_files/NGC.csv')}`;
-      const res = await fetch(url);
-      if (!res.ok) return null;
-      const text = await res.text();
-      const line = text.split('\n').find(l => l.toLowerCase().startsWith(clean + ';'));
-      if (!line) return null;
-      const cols = line.split(';');
-      const raParts = (cols[2] || '').split(':').map(Number);
-      const decParts = (cols[3] || '').replace(/^[+-]/, '').split(':').map(Number);
-      if (raParts.length < 2 || decParts.length < 2) return null;
-      const sign = (cols[3] || '').startsWith('-') ? -1 : 1;
-      return {
-        source: 'OpenNGC Mirror',
-        raHours: (raParts[0] || 0) + (raParts[1] || 0) / 60 + (raParts[2] || 0) / 3600,
-        decDeg: sign * ((decParts[0] || 0) + (decParts[1] || 0) / 60 + (decParts[2] || 0) / 3600),
-        otype: cols[1] || 'NGC'
-      };
-    }
-
-    async function searchExternalSkyObject() {
-      const q = (document.getElementById('skySearchInput').value || '').trim();
-      const statusEl = document.getElementById('skySearchStatus');
-      const btn = document.getElementById('skySearchBtn');
-      if (!q) return;
-
-      btn.textContent = '...';
-      statusEl.textContent = `กำลังค้นหา "${q}" จากแหล่งอ้างอิงภายนอก...`;
-      lastLookupSources = [];
-
-      const results = [];
-      try { const s = await fetchFromSesame(q); if (s && !Number.isNaN(s.raHours)) results.push(s); } catch (e) {}
-      try { const o = await fetchFromOpenNGC(q); if (o && !Number.isNaN(o.raHours)) results.push(o); } catch (e) {}
-
-      btn.textContent = 'ค้นหา';
-      if (!results.length) {
-        statusEl.textContent = `ไม่พบ "${q}" อัตโนมัติ (CORS/เครือข่าย) — กดเปิดเทียบ SIMBAD/NED ในกล่องด้านล่างได้`;
-        lastLookupSources = [{ name: 'CDS Sesame', note: 'ไม่พบ/ถูกบล็อก', query: q }, { name: 'OpenNGC', note: 'ไม่พบ/ถูกบล็อก', query: q }];
-        renderSourceCompareTable(null, q);
-        return;
-      }
-
-      const primary = results[0];
-      customSkyTarget = {
-        id: 'ext-' + q.toLowerCase().replace(/\s+/g, '-'),
-        name: `${q.toUpperCase()} (${primary.source})`,
-        raHours: primary.raHours,
-        decDeg: primary.decDeg,
-        constellation: primary.otype,
-        mag: 'ตรวจตามแคตตาล็อก',
-        dist: 'อ้างอิงภายนอก',
-        tip: 'คำนวณเวลาขึ้น–ตกและมุมเงยจาก RA/Dec ที่ดึงมาเทียบกับ GPS ปัจจุบัน',
-        simbad: encodeURIComponent(q),
-        queryRaw: q,
-        isExternal: true
-      };
-      lastLookupSources = results;
-      pushSkyHistory(q.toUpperCase());
-      statusEl.textContent = `พบ ${q.toUpperCase()} (${results.map(r => r.source).join(' + ')}) · RA ${primary.raHours.toFixed(2)}h, Dec ${primary.decDeg.toFixed(2)}°`;
-      renderSkyTarget(customSkyTarget);
-    }
-
-    function renderSourceCompareTable(sched, rawQuery) {
-      const q = encodeURIComponent(rawQuery || 'NGC 6302');
-      const simbadUrl = `https://simbad.u-strasbg.fr/simbad/sim-id?Ident=${q}`;
-      const nedUrl = `https://ned.ipac.caltech.edu/byname?objname=${q}`;
-      const stellUrl = `https://stellarium-web.org/`;
-      const timeSummary = sched ? `ขึ้น ${sched.riseText} · ตก ${sched.setText}` : 'เปิดเทียบหน้าเว็บ';
-
-      const rows = [
-        `<tr><td><strong>เครื่องคำนวณ (Local Alt/Az)</strong></td><td>${timeSummary}</td><td><span class="tag-ok">GPS ปัจจุบัน</span></td></tr>`,
-        `<tr><td><strong>CDS Sesame / SIMBAD</strong></td><td>${lastLookupSources.some(s => s.source && s.source.includes('Sesame')) ? 'ดึง RA/Dec สำเร็จ' : 'เทียบโดยตรง'}</td><td><a class="btn btn-sm btn-ghost" href="${simbadUrl}" target="_blank" rel="noopener">เปิด</a></td></tr>`,
-        `<tr><td><strong>NASA/IPAC NED</strong></td><td>เทียบพิกัด/ระยะทาง</td><td><a class="btn btn-sm btn-ghost" href="${nedUrl}" target="_blank" rel="noopener">เปิด</a></td></tr>`,
-        `<tr><td><strong>Stellarium Web</strong></td><td>เทียบมุมมองบนท้องฟ้า</td><td><a class="btn btn-sm btn-ghost" href="${stellUrl}" target="_blank" rel="noopener">เปิด</a></td></tr>`
-      ];
-      document.getElementById('skySourceCompareBody').innerHTML = rows.join('');
-    }
-
-    function renderSkyTarget(overrideItem) {
-      const cat = document.getElementById('skyCategorySelect').value;
-      const id = document.getElementById('skyTargetSelect').value;
-      const item = overrideItem || customSkyTarget || (SKY_CATALOG[cat] || []).find(x => x.id === id) || (SKY_CATALOG[cat] || [])[0];
-      if (!item) return;
-
-      document.getElementById('skyLocTag').textContent = state.name;
-      const now = new Date();
-      const posNow = raDecToAltAz(item.raHours, item.decDeg, state.lat, state.lon, now);
-      const sched = scanTargetSchedule(item, now);
-
-      document.getElementById('skyAltPill').textContent = `มุมเงย ${posNow.altDeg.toFixed(1)}°`;
-      document.getElementById('skyRiseVal').textContent = sched.riseText;
-      document.getElementById('skyRiseAz').textContent = `ทิศ ${sched.riseAz}`;
-      document.getElementById('skySetVal').textContent = sched.setText;
-      document.getElementById('skySetAz').textContent = `ทิศ ${sched.setAz}`;
-      document.getElementById('skyBestWindow').textContent = sched.bestWindow;
-      document.getElementById('skyNowAz').textContent = `${Math.round(posNow.azDeg)}°`;
-      document.getElementById('skyTransitVal').textContent = `สูงสุดราว ${sched.transit} น.`;
-      document.getElementById('skyHandCue').textContent = altToHandCue(posNow.altDeg);
+      document.getElementById('skyRiseVal').textContent = rise ? rise.split(' ')[0] + ' น.' : 'ไม่ขึ้นช่วงนี้';
+      document.getElementById('skyRiseAz').textContent = rise ? 'ทิศ ' + rise.slice(6) : '';
+      document.getElementById('skySetVal').textContent = set ? set.split(' ')[0] + ' น.' : 'ไม่ตกช่วงนี้';
+      document.getElementById('skySetAz').textContent = set ? 'ทิศ ' + set.slice(6) : '';
+      document.getElementById('skyBestWindow').textContent = (bestStart && bestEnd) ? `${bestStart}–${bestEnd}` : 'ต่ำกว่า 25°';
+      document.getElementById('skyTransitVal').textContent = `สูงสุดราว ${transit} น.`;
 
       const box = document.getElementById('skyStatusBox');
       if (posNow.altDeg >= 25) {
@@ -904,13 +697,9 @@
 
       const lunar = getThaiLunarInfo(now);
       document.getElementById('moonInterferenceBox').textContent =
-        lunar.illum > 65 ? `⚠️ แสงจันทร์สว่าง ${lunar.illum}% — เหมาะกับ Narrowband / ดาวเคราะห์` : `🟢 แสงจันทร์สว่าง ${lunar.illum}% — เหมาะกับ Widefield / กาแล็กซี / Milky Way`;
+        lunar.illum > 65 ? `⚠️ แสงจันทร์สว่าง ${lunar.illum}% — เหมาะกับ Narrowband / ดาวเคราะห์` : `🟢 แสงจันทร์สว่าง ${lunar.illum}% — เหมาะกับ Widefield / Milky Way`;
 
-      document.getElementById('skyAccuracyBadge').textContent = item.isExternal ? 'ดึงจากภายนอก' : 'พิกัด RA/Dec มาตรฐาน';
-      document.getElementById('skyMetaBox').innerHTML = `<div><strong>กลุ่มดาว/ประเภท:</strong> ${item.constellation || '-'} · <strong>Mag:</strong> ${item.mag || '-'} · <strong>ระยะ:</strong> ${item.dist || '-'}</div><div><strong>คำแนะนำ:</strong> ${item.tip}</div>`;
-      renderSourceCompareTable(sched, item.queryRaw || item.simbad || item.name);
-
-      document.getElementById('skyScheduleBody').innerHTML = sched.rows.map(r => {
+      document.getElementById('skyScheduleBody').innerHTML = rows.map(r => {
         const st = r.alt >= 25 ? '<span class="tag-ok">ควรถ่าย</span>' : r.alt > 0 ? '<span class="tag-warn">ต่ำ</span>' : '<span class="tag-bad">ใต้ขอบฟ้า</span>';
         return `<tr><td>${r.t} น.</td><td>${r.alt.toFixed(1)}°</td><td>${Math.round(r.az)}° ${azToThaiDir(r.az)}</td><td>${st}</td></tr>`;
       }).join('');
@@ -1173,7 +962,6 @@
 
     initDaySelect();
     renderFavoritesBar();
-    renderSkyHistory();
     renderChecklist();
     onSkyCategoryChange();
     updateNowClockPill();
